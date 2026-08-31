@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quick ATS</title>
+    <link href="tailwind.css" rel="stylesheet">
+    <style>
+      #result-container h1, #result-container h2, #result-container h3 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        color: #4f46e5;
+        font-size: 15px;
+        font-weight: bold;
+      }
+      #result-container ul, #result-container ol {
+        margin: 8px 0;
+        padding-left: 20px;
+        list-style-type: disc;
+      }
+      #result-container p {
+        margin: 8px 0;
+      }
+      #result-container strong {
+        color: #1F2937;
+      }
+      /* Custom scrollbar */
+      ::-webkit-scrollbar { width: 6px; }
+      ::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 3px; }
+    </style>
+  </head>
+  <body class="w-[380px] m-0 p-4 bg-gray-50 text-gray-900 font-sans">
+    <h2 class="mt-0 text-lg text-indigo-600 border-b-2 border-gray-200 pb-2 font-bold">Quick ATS Job Tailor</h2>
+
+    <div class="mb-3 mt-3">
+      <label for="apiKey" class="block text-[13px] font-semibold mb-1">Gemini API Key</label>
+      <input
+        type="password"
+        id="apiKey"
+        placeholder="Nhập API Key của bạn..."
+        class="w-full p-2 border border-gray-200 rounded-md box-border text-[13px] focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20"
+      />
+      <div id="api-error" class="text-red-500 text-xs mt-1 hidden">Vui lòng nhập API Key!</div>
+    </div>
+
+    <button id="analyzeBtn" class="w-full bg-indigo-600 text-white border-none p-2.5 rounded-md text-sm font-semibold cursor-pointer transition-colors hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex justify-center items-center">
+      <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white hidden spinner-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <span id="btnText">Quét JD & Phân tích</span>
+    </button>
+
+    <div class="flex justify-between items-center mt-3">
+      <div id="error-container" class="text-red-500 text-xs font-bold hidden"></div>
+      <button id="copyBtn" class="hidden w-auto px-3 py-1.5 text-xs bg-emerald-500 text-white rounded hover:bg-emerald-600 transition-colors border-none cursor-pointer">📋 Copy KQ</button>
+    </div>
+    
+    <div id="result-container" class="mt-4 bg-white border border-gray-200 rounded-md p-3 max-h-[400px] overflow-y-auto text-[13px] leading-relaxed hidden shadow-sm scroll-smooth"></div>
+
+    <script src="marked.min.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
