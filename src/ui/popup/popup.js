@@ -109,8 +109,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     localStorage.setItem('geminiApiKey', apiKey);
     analyzeBtn.disabled = true;
-    document.querySelector('.spinner-svg').classList.remove('hidden');
-    document.getElementById('btnText').textContent = 'Đang phân tích...';
+    document.getElementById('btnText').textContent = '⏳ Đang phân tích...';
 
     try {
       let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -144,7 +143,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       errorContainer.textContent = 'Lỗi: ' + error.message;
       errorContainer.style.display = 'block';
     } finally {
-      document.querySelector('.spinner-svg').classList.add('hidden');
       analyzeBtn.disabled = false;
       document.getElementById('btnText').textContent = 'Quét JD & Phân tích';
     }
@@ -155,7 +153,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const bulkKeyword = document.getElementById('bulkKeyword');
   const bulkLocation = document.getElementById('bulkLocation');
   const bulkProgress = document.getElementById('bulk-progress');
-  const bulkSpinner = document.querySelector('.bulk-spinner-svg');
   const bulkBtnText = document.getElementById('bulkBtnText');
 
   bulkScanBtn.addEventListener('click', async () => {
@@ -166,8 +163,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     bulkScanBtn.disabled = true;
-    bulkSpinner.classList.remove('hidden');
-    bulkBtnText.textContent = 'Đang quét...';
+    bulkBtnText.textContent = '⏳ Đang quét...';
     bulkProgress.classList.remove('hidden');
     bulkProgress.textContent = 'Đang lấy danh sách Job...';
     bulkProgress.style.color = '#4b5563';
@@ -232,7 +228,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       bulkProgress.textContent = 'Lỗi: ' + error.message;
       bulkProgress.style.color = '#ef4444';
     } finally {
-      bulkSpinner.classList.add('hidden');
       bulkScanBtn.disabled = false;
       bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất File';
     }

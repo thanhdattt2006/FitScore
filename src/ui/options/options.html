@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cài đặt CV - Quick ATS</title>
-    <link href="../../assets/tailwind.css" rel="stylesheet">
+    <link href="../../assets/style.css" rel="stylesheet">
 </head>
-<body class="bg-gray-50 text-gray-900 max-w-[800px] mx-auto p-10 font-sans">
-    <h1 class="text-indigo-600 border-b-2 border-gray-200 pb-3 mt-0 text-2xl font-bold">⚙️ Cài đặt Profile / CV</h1>
-    <p class="text-gray-600 leading-relaxed mt-4">Dán nội dung hồ sơ (CV) của bạn vào bên dưới. Nội dung này sẽ được lưu cục bộ trên trình duyệt và dùng để so khớp (matching) khi bạn sử dụng extension quét Job Description.</p>
+<body class="options-body">
+    <h1>⚙️ Cài đặt Profile / CV</h1>
+    <p>Dán nội dung hồ sơ (CV) của bạn vào bên dưới. Nội dung này sẽ được lưu cục bộ trên trình duyệt và dùng để so khớp (matching) khi bạn sử dụng extension quét Job Description.</p>
     
-    <div class="mb-6 mt-6">
-        <label for="cvInput" class="block font-semibold mb-2">Nội dung CV của bạn (Text):</label>
-        <textarea id="cvInput" placeholder="Ví dụ:\nỨng viên: Nguyễn Văn A - Lập trình viên Web\nKỹ năng: React, Node.js...\nKinh nghiệm: 2 năm..." class="w-full h-[300px] p-4 border border-gray-200 rounded-lg font-mono text-sm leading-relaxed box-border resize-y focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20"></textarea>
+    <div class="input-group">
+        <label for="cvInput">Nội dung CV của bạn (Text):</label>
+        <textarea id="cvInput" class="large" placeholder="Ví dụ:\nỨng viên: Nguyễn Văn A - Lập trình viên Web\nKỹ năng: React, Node.js...\nKinh nghiệm: 2 năm..."></textarea>
     </div>
 
-    <button id="saveBtn" class="bg-indigo-600 text-white border-none py-3 px-6 rounded-md text-base font-semibold cursor-pointer transition-colors hover:bg-indigo-700">Lưu CV</button>
+    <button id="saveBtn" class="btn-primary" style="width: auto; padding: 12px 24px;">Lưu CV</button>
     
-    <div id="statusMessage" class="mt-4 p-3 rounded-md hidden font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200"></div>
+    <div id="statusMessage" class="hidden alert-success"></div>
 
     <script type="module" src="options.js"></script>
 </body>

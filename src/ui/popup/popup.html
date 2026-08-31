@@ -4,241 +4,58 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quick ATS</title>
-    <link href="../../assets/tailwind.css" rel="stylesheet" />
-    <style>
-      #result-container h1,
-      #result-container h2,
-      #result-container h3 {
-        margin-top: 0;
-        margin-bottom: 8px;
-        color: #4f46e5;
-        font-size: 15px;
-        font-weight: bold;
-      }
-      #result-container ul,
-      #result-container ol {
-        margin: 8px 0;
-        padding-left: 20px;
-        list-style-type: disc;
-      }
-      #result-container p {
-        margin: 8px 0;
-      }
-      #result-container strong {
-        color: #1f2937;
-      }
-      /* Custom scrollbar */
-      ::-webkit-scrollbar {
-        width: 6px;
-      }
-      ::-webkit-scrollbar-thumb {
-        background-color: #cbd5e1;
-        border-radius: 3px;
-      }
-    </style>
+    <link href="../../assets/style.css" rel="stylesheet" />
   </head>
-  <body class="w-[380px] m-0 p-4 bg-gray-50 text-gray-900 font-sans">
-    <h2
-      class="mt-0 text-lg text-indigo-600 border-b-2 border-gray-200 pb-2 font-bold"
-    >
-      Quick ATS Job Tailor
-    </h2>
+  <body class="popup-body">
+    <h2>🚀 Quick ATS Job Tailor</h2>
 
-    <div class="mb-3 mt-3 space-y-3">
-      <div>
-        <label for="apiKey" class="block text-[13px] font-semibold mb-1"
-          >Gemini API Key</label
-        >
-        <div class="flex gap-2">
-          <input
-            type="password"
-            id="apiKey"
-            placeholder="Nhập API Key của bạn..."
-            class="flex-1 w-full p-2 border border-gray-200 rounded-md box-border text-[13px] focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20"
-          />
-          <button
-            id="testApiBtn"
-            class="shrink-0 px-3 py-2 bg-gray-100 border border-gray-200 text-gray-700 rounded-md text-xs font-semibold cursor-pointer hover:bg-gray-200 transition-colors"
-          >
-            Test
-          </button>
-        </div>
-        <div id="api-error" class="text-red-500 text-xs mt-1 hidden">
-          Vui lòng nhập API Key!
-        </div>
-        <div
-          id="api-success"
-          class="text-emerald-600 text-xs mt-1 font-semibold hidden"
-        >
-          ✅ API Key hợp lệ!
-        </div>
+    <div class="input-group">
+      <label for="apiKey">Gemini API Key</label>
+      <div class="flex-row">
+        <input type="password" id="apiKey" placeholder="Nhập API Key của bạn..." class="flex-1" />
+        <button id="testApiBtn" class="btn-secondary w-auto">Test</button>
       </div>
-
-      <div>
-        <label for="modelSelect" class="block text-[13px] font-semibold mb-1"
-          >Chọn Model</label
-        >
-        <select
-          id="modelSelect"
-          class="w-full p-2 border border-gray-200 rounded-md box-border text-[13px] focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 bg-white"
-        >
-          <!-- <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-          <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
-          <option value="gemini-2.5-flash-preview-tts">Gemini 2.5 Flash Preview TTS</option>
-          <option value="gemini-2.5-pro-preview-tts">Gemini 2.5 Pro Preview TTS</option> -->
-          <option value="gemma-4-26b-a4b-it">Gemma 4 26B A4B IT</option>
-          <option value="gemma-4-31b-it">Gemma 4 31B IT</option>
-          <!-- <option value="gemini-flash-latest">Gemini Flash Latest</option> -->
-          <option value="gemini-flash-lite-latest">
-            Gemini Flash-Lite Latest
-          </option>
-          <!-- <option value="gemini-pro-latest">Gemini Pro Latest</option> -->
-          <!-- <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option> -->
-          <!-- <option value="gemini-2.5-flash-image">Nano Banana</option> -->
-          <option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option>
-          <!-- <option value="gemini-3.1-pro-preview-customtools">
-            Gemini 3.1 Pro Preview Custom Tools
-          </option> -->
-          <option value="gemini-3.1-flash-lite-preview">
-            Gemini 3.1 Flash Lite Preview
-          </option>
-          <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
-          <!-- <option value="gemini-3-pro-image-preview">Nano Banana Pro</option>
-          <option value="gemini-3-pro-image">Nano Banana Pro</option>
-          <option value="nano-banana-pro-preview">Nano Banana Pro</option>
-          <option value="gemini-3.1-flash-image-preview">Nano Banana 2</option>
-          <option value="gemini-3.1-flash-image">Nano Banana 2</option>
-          <option value="gemini-3.1-flash-lite-image"> 
-            Nano Banana 2 Lite
-          </option> -->
-          <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
-          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
-          <!-- <option value="gemini-omni-flash-preview">
-            Gemini Omni Flash Preview
-          </option>
-          <option value="gemini-omni-1.1-flash">Gemini Omni 1.1 Flash</option> -->
-          <!-- <option value="gemini-3.5-transcribe">Gemini 3.5 Transcribe</option> -->
-          <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
-          <!-- <option value="gemini-3.7-flash" selected>Gemini 3.7 Flash</option>
-          <option value="lyria-3-clip-preview">Lyria 3 Clip Preview</option>
-          <option value="lyria-3-pro-preview">Lyria 3 Pro Preview</option> -->
-          <!-- <option value="gemini-3.1-flash-tts-preview">
-            Gemini 3.1 Flash TTS Preview
-          </option> -->
-          <!-- <option value="gemini-robotics-er-1.6-preview">
-            Gemini Robotics-ER 1.6 Preview
-          </option>
-          <option value="gemini-robotics-er-2-preview">
-            Gemini Robotics-ER 2 Preview
-          </option> -->
-          <!-- <option value="gemini-2.5-computer-use-preview-10-2025">
-            Gemini 2.5 Computer Use Preview 10-2025
-          </option> -->
-          <!-- <option value="antigravity-preview-05-2026">
-            Antigravity Agent Preview
-          </option>
-          <option value="deep-research-max-preview-04-2026">
-            Deep Research Max Preview (Apr-21-2026)
-          </option>
-          <option value="deep-research-preview-04-2026">
-            Deep Research Preview (Apr-21-2026)
-          </option>
-          <option value="deep-research-pro-preview-12-2025">
-            Deep Research Pro Preview (Dec-12-2025)
-          </option>
-          <option value="gemini-embedding-001">Gemini Embedding 001</option>
-          <option value="gemini-embedding-2-preview">
-            Gemini Embedding 2 Preview
-          </option>
-          <option value="gemini-embedding-2">Gemini Embedding 2</option>
-          <option value="aqa">
-            Model that performs Attributed Question Answering.
-          </option>
-          <option value="veo-3.1-generate-preview">Veo 3.1</option>
-          <option value="veo-3.1-fast-generate-preview">Veo 3.1 fast</option>
-          <option value="veo-3.1-lite-generate-preview">Veo 3.1 lite</option> -->
-          <!-- <option value="gemini-3.5-transcribe-live">
-            Gemini 3.5 Transcribe Live
-          </option>
-          <option value="gemini-2.5-flash-native-audio-latest">
-            Gemini 2.5 Flash Native Audio Latest
-          </option>
-          <option value="gemini-2.5-flash-native-audio-preview-09-2025">
-            Gemini 2.5 Flash Native Audio Preview 09-2025
-          </option>
-          <option value="gemini-2.5-flash-native-audio-preview-12-2025">
-            Gemini 2.5 Flash Native Audio Preview 12-2025
-          </option> -->
-        </select>
-      </div>
+      <div id="api-error" class="text-error hidden">Vui lòng nhập API Key!</div>
+      <div id="api-success" class="text-success hidden">✅ API Key hợp lệ!</div>
     </div>
 
-    <button
-      id="analyzeBtn"
-      class="w-full bg-indigo-600 text-white border-none p-2.5 rounded-md text-sm font-semibold cursor-pointer transition-colors hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex justify-center items-center mb-4"
-    >
-      <svg
-        class="animate-spin -ml-1 mr-2 h-4 w-4 text-white hidden spinner-svg"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <circle
-          class="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          stroke-width="4"
-        ></circle>
-        <path
-          class="opacity-75"
-          fill="currentColor"
-          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-        ></path>
-      </svg>
+    <div class="input-group">
+      <label for="modelSelect">Chọn Model</label>
+      <select id="modelSelect">
+        <option value="gemma-4-26b-a4b-it">Gemma 4 26B A4B IT</option>
+        <option value="gemma-4-31b-it">Gemma 4 31B IT</option>
+        <option value="gemini-flash-lite-latest">Gemini Flash-Lite Latest</option>
+        <option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option>
+        <option value="gemini-3.1-flash-lite-preview">Gemini 3.1 Flash Lite Preview</option>
+        <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+        <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
+        <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+      </select>
+    </div>
+
+    <button id="analyzeBtn" class="btn-primary">
       <span id="btnText">Quét JD & Phân tích</span>
     </button>
 
-    <div class="pt-4 border-t border-gray-200">
-      <h3 class="text-[13px] font-bold text-gray-800 mb-2">🚀 Bulk Scan LinkedIn</h3>
-      <div class="flex gap-2 mb-3">
-        <input type="text" id="bulkKeyword" placeholder="Từ khóa (vd: Java)" value="Junior Java Developer" class="flex-1 w-full p-2 border border-gray-200 rounded-md box-border text-[13px] focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20" />
-        <input type="text" id="bulkLocation" placeholder="Nơi làm việc" value="Australia" class="w-24 p-2 border border-gray-200 rounded-md box-border text-[13px] focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20" />
+    <div class="divider">
+      <h3>💼 Bulk Scan LinkedIn</h3>
+      <div class="flex-row">
+        <input type="text" id="bulkKeyword" placeholder="Từ khóa (vd: Java)" value="Junior Java Developer" class="flex-1" />
+        <input type="text" id="bulkLocation" placeholder="Nơi làm việc" value="Australia" class="w-auto" style="width: 100px;" />
       </div>
-      <button
-        id="bulkScanBtn"
-        class="w-full bg-emerald-600 text-white border-none p-2.5 rounded-md text-sm font-semibold cursor-pointer transition-colors hover:bg-emerald-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex justify-center items-center"
-      >
-        <svg
-          class="animate-spin -ml-1 mr-2 h-4 w-4 text-white hidden bulk-spinner-svg"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
+      <button id="bulkScanBtn" class="btn-success">
         <span id="bulkBtnText">Quét Hàng Loạt & Xuất File</span>
       </button>
-      <div id="bulk-progress" class="text-[13px] text-gray-600 mt-2 text-center font-semibold hidden">Đang chuẩn bị...</div>
-    </div>    <div class="flex justify-between items-center mt-3">
-      <div
-        id="error-container"
-        class="text-red-500 text-xs font-bold hidden"
-      ></div>
-      <button
-        id="copyBtn"
-        class="hidden w-auto px-3 py-1.5 text-xs bg-emerald-500 text-white rounded hover:bg-emerald-600 transition-colors border-none cursor-pointer"
-      >
-        📋 Copy KQ
-      </button>
+      <div id="bulk-progress" class="text-center hidden">Đang chuẩn bị...</div>
     </div>
 
-    <div
-      id="result-container"
-      class="mt-4 bg-white border border-gray-200 rounded-md p-3 max-h-[400px] overflow-y-auto text-[13px] leading-relaxed hidden shadow-sm scroll-smooth"
-    ></div>
+    <div class="flex-row" style="justify-content: space-between; margin-top: 12px;">
+      <div id="error-container" class="text-error hidden"></div>
+      <button id="copyBtn" class="btn-success hidden w-auto" style="padding: 4px 12px; font-size: 12px;">📋 Copy KQ</button>
+    </div>
+
+    <div id="result-container" class="hidden"></div>
 
     <script src="../../assets/marked.min.js"></script>
     <script type="module" src="popup.js"></script>
