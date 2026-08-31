@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       localStorage.setItem('geminiApiKey', key);
       apiSuccess.classList.remove('hidden');
     } catch (err) {
-      apiError.textContent = '❌ API Key sai hoặc hết hạn!';
+      apiError.textContent = 'API Key sai hoặc hết hạn!';
       apiError.classList.remove('hidden');
     } finally {
       testApiBtn.disabled = false;
@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   copyBtn.addEventListener('click', () => {
     navigator.clipboard.writeText(currentRawResult).then(() => {
       const originalText = copyBtn.textContent;
-      copyBtn.textContent = '✅ Đã Copy';
+      copyBtn.textContent = 'Đã Copy';
       setTimeout(() => {
         copyBtn.textContent = originalText;
       }, 2000);
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     localStorage.setItem('geminiApiKey', apiKey);
     analyzeBtn.disabled = true;
-    document.getElementById('btnText').textContent = '⏳ Đang phân tích...';
+    document.getElementById('btnText').textContent = 'Đang phân tích...';
 
     try {
       let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     bulkScanBtn.disabled = true;
-    bulkBtnText.textContent = '⏳ Đang quét...';
+    bulkBtnText.textContent = 'Đang quét...';
     bulkProgress.classList.remove('hidden');
     bulkProgress.textContent = 'Đang lấy danh sách Job...';
     bulkProgress.style.color = '#4b5563';
@@ -208,13 +208,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       rankedResults.sort((a, b) => b.score - a.score);
 
-      let mdContent = `# 🚀 Bảng Xếp Hạng Job Tương Thích (Target: ${location})\n\n`;
+      let mdContent = `# Bảng Xếp Hạng Job Tương Thích (Target: ${location})\n\n`;
       mdContent += `*Cập nhật: ${new Date().toLocaleString()}*\n\n`;
       mdContent += `| Điểm Match | Vị Trí | Công Ty | Đánh Giá Nhanh | Link Ứng Tuyển |\n`;
       mdContent += `| :---: | :--- | :--- | :--- | :--- |\n`;
 
       rankedResults.forEach(j => {
-        const scoreColor = j.score >= 80 ? '🔥' : j.score >= 60 ? '👍' : '❌';
+        const scoreColor = j.score >= 80 ? '(High)' : j.score >= 60 ? '(Medium)' : '(Low)';
         mdContent += `| **${j.score}%** ${scoreColor} | ${j.title} | ${j.company} | ${j.reason} | [Apply Here](${j.link}) |\n`;
       });
 
