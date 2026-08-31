@@ -120,6 +120,10 @@ document.addEventListener('DOMContentLoaded', () => {
         currentWindow: true,
       });
 
+      if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
+        throw new Error('Không thể phân tích trên trang hệ thống. Vui lòng mở trang web tuyển dụng (LinkedIn, TopCV,...) để quét JD.');
+      }
+
       // Execute script to extract JD
       const injectionResults = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
@@ -155,6 +159,102 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelector('.spinner-svg').classList.add('hidden');
       analyzeBtn.disabled = false;
       document.getElementById('btnText').textContent = 'Quét JD & Phân tích';
+    }
+  });
+
+  // --- BULK SCAN LOGIC ---
+  const bulkScanBtn = document.getElementById('bulkScanBtn');
+  const bulkKeyword = document.getElementById('bulkKeyword');
+  const bulkLocation = document.getElementById('bulkLocation');
+  const bulkProgress = document.getElementById('bulk-progress');
+  const bulkSpinner = document.querySelector('.bulk-spinner-svg');
+  const bulkBtnText = document.getElementById('bulkBtnText');
+
+  bulkScanBtn.addEventListener('click', async () => {
+    const apiKey = apiKeyInput.value.trim();
+    if (!apiKey) {
+      document.getElementById('api-error').classList.remove('hidden');
+      return;
+    }
+
+    bulkScanBtn.disabled = true;
+    bulkSpinner.classList.remove('hidden');
+    bulkBtnText.textContent = 'Đang quét...';
+    bulkProgress.classList.remove('hidden');
+    bulkProgress.textContent = 'Đang lấy danh sách Job...';
+    bulkProgress.style.color = '#4b5563'; // gray-600
+
+    try {
+      const keywords = bulkKeyword.value.trim() || "Junior Java Developer";
+      const location = bulkLocation.value.trim() || "Australia";
+      const limit = 5; // Fixed 5 for now to avoid long wait
+
+      const jobs = await searchLinkedInJobs(keywords, location, limit);
+      if (jobs.length === 0) {
+        throw new Error('Không tìm thấy job nào!');
+      }
+
+      bulkProgress.textContent = `Tìm thấy ${jobs.length} jobs. Bắt đầu phân tích...`;
+
+      const storageResult = await chrome.storage.local.get(['userCV']);
+      const currentCV = storageResult.userCV || DEFAULT_CV.trim();
+      const selectedModel = modelSelect.value;
+
+      const rankedResults = [];
+
+      for (let i = 0; i < jobs.length; i++) {
+        const job = jobs[i];
+        bulkProgress.textContent = `Đang phân tích [${i + 1}/${jobs.length}]: ${job.title}...`;
+        
+        const jdText = await getJobDetail(job);
+        const evalResult = await evaluateJobBulk(apiKey, job, jdText, currentCV, selectedModel);
+
+        rankedResults.push({
+          ...job,
+          score: evalResult.score || 0,
+          reason: evalResult.reason || "Không đánh giá được",
+          keySkills: evalResult.key_skills || []
+        });
+
+        // Sleep 4s between requests to avoid rate limit
+        if (i < jobs.length - 1) {
+          bulkProgress.textContent = `Nghỉ 4s tránh quá tải API...`;
+          await new Promise(r => setTimeout(r, 4100));
+        }
+      }
+
+      // Sort by score descending
+      rankedResults.sort((a, b) => b.score - a.score);
+
+      // Generate Markdown
+      let mdContent = `# 🚀 Bảng Xếp Hạng Job Tương Thích (Target: ${location})\n\n`;
+      mdContent += `*Cập nhật: ${new Date().toLocaleString()}*\n\n`;
+      mdContent += `| Điểm Match | Vị Trí | Công Ty | Đánh Giá Nhanh | Link Ứng Tuyển |\n`;
+      mdContent += `| :---: | :--- | :--- | :--- | :--- |\n`;
+
+      rankedResults.forEach(j => {
+        const scoreColor = j.score >= 80 ? '🔥' : j.score >= 60 ? '👍' : '❌';
+        mdContent += `| **${j.score}%** ${scoreColor} | ${j.title} | ${j.company} | ${j.reason} | [Apply Here](${j.link}) |\n`;
+      });
+
+      // Create Download
+      const blob = new Blob([mdContent], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      chrome.downloads.download({
+        url: url,
+        filename: 'ranked_jobs.md',
+        saveAs: true
+      });
+
+      bulkProgress.textContent = 'Hoàn tất! File đã được tải xuống.';
+      bulkProgress.style.color = '#10b981'; // emerald-500
+    } catch (error) {
+      bulkProgress.textContent = 'Lỗi: ' + error.message;
+      bulkProgress.style.color = '#ef4444'; // red-500
+    } finally {
+      bulkSpinner.classList.add('hidden');
+      bulkScanBtn.disabled = false;
+      bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất File';
     }
   });
 });
@@ -231,4 +331,113 @@ Hãy phân tích và trả về kết quả định dạng Markdown rõ ràng, g
 
   const data = await response.json();
   return data.candidates[0].content.parts[0].text;
+}
+
+// --- BULK SCAN HELPER FUNCTIONS ---
+
+async function searchLinkedInJobs(keywords, location, limit = 5) {
+  const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(keywords)}&location=${encodeURIComponent(location)}&start=0`;
+  
+  const res = await fetch(url);
+  const html = await res.text();
+  
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+  const jobs = [];
+
+  const listItems = doc.querySelectorAll('li');
+  for (let i = 0; i < listItems.length; i++) {
+    if (jobs.length >= limit) break;
+    const el = listItems[i];
+    
+    const titleEl = el.querySelector('.base-search-card__title');
+    const companyEl = el.querySelector('.base-search-card__subtitle');
+    const linkEl = el.querySelector('.base-card__full-link');
+    const cardEl = el.querySelector('.base-card');
+
+    const title = titleEl ? titleEl.textContent.trim() : '';
+    const company = companyEl ? companyEl.textContent.trim() : '';
+    const link = linkEl ? linkEl.getAttribute('href').split('?')[0] : '';
+    const entityUrn = cardEl ? cardEl.getAttribute('data-entity-urn') : '';
+    const jobId = entityUrn ? entityUrn.split(':').pop() : '';
+
+    if (title && link) {
+      jobs.push({ title, company, link, jobId });
+    }
+  }
+
+  return jobs;
+}
+
+async function getJobDetail(job) {
+  if (!job.jobId) return job.title;
+  try {
+    const url = `https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${job.jobId}`;
+    const res = await fetch(url);
+    const html = await res.text();
+    
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    
+    const elementsToRemove = doc.querySelectorAll('script, style');
+    elementsToRemove.forEach(el => el.remove());
+    
+    const contentEl = doc.querySelector('.show-more-less-html__markup');
+    if (!contentEl) return job.title;
+    
+    let text = contentEl.textContent || contentEl.innerText;
+    return text.replace(/\s+/g, ' ').trim().substring(0, 3000);
+  } catch {
+    return job.title;
+  }
+}
+
+async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+  const prompt = `
+  Analyze candidate fit for this job.
+  
+  [JD]:
+  Title: ${job.title} at ${job.company}
+  Description: ${jdText}
+  
+  [CV]:
+  ${currentCV}
+  `;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              score: { type: "INTEGER", description: "Match score from 0 to 100" },
+              reason: { type: "STRING", description: "Short summary why in Vietnamese under 30 words" },
+              key_skills: { 
+                type: "ARRAY", 
+                items: { type: "STRING" },
+                description: "Key skills required by the job"
+              }
+            },
+            required: ["score", "reason", "key_skills"]
+          }
+        }
+      })
+    });
+    
+    if (!res.ok) {
+        throw new Error(`API Error: ${res.status}`);
+    }
+    const data = await res.json();
+    const text = data.candidates[0].content.parts[0].text;
+    return JSON.parse(text);
+  } catch (err) {
+    return { score: 0, reason: "Lỗi phân tích: " + err.message, key_skills: [] };
+  }
 }

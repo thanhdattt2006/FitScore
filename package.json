@@ -1,0 +1,23 @@
+{
+  "name": "matchcv",
+  "version": "1.0.0",
+  "description": "",
+  "main": "marked.min.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thanhdattt2006/FitScore.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/thanhdattt2006/FitScore/issues"
+  },
+  "homepage": "https://github.com/thanhdattt2006/FitScore#readme",
+  "dependencies": {
+    "cheerio": "^1.2.0"
+  }
+}

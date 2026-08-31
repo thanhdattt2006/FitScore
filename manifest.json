@@ -6,7 +6,11 @@
   "permissions": [
     "activeTab",
     "scripting",
-    "storage"
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "*://*.linkedin.com/*"
   ],
   "options_page": "options.html",
   "action": {
