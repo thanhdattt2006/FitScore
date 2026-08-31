@@ -12,6 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const resultContainer = document.getElementById('result-container');
   const errorContainer = document.getElementById('error-container');
   const apiError = document.getElementById('api-error');
+  const apiSuccess = document.getElementById('api-success');
+  const testApiBtn = document.getElementById('testApiBtn');
+  const modelSelect = document.getElementById('modelSelect');
   const copyBtn = document.getElementById('copyBtn');
   
   let currentRawResult = "";
@@ -20,12 +23,68 @@ document.addEventListener('DOMContentLoaded', () => {
   const savedApiKey = localStorage.getItem('geminiApiKey');
   if (savedApiKey) {
     apiKeyInput.value = savedApiKey;
+  } else {
+    // Tự động load từ key.json cho Developer (nếu có)
+    fetch('key.json')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.GEMINI_API_KEY && data.GEMINI_API_KEY !== 'YOUR_API_KEY_HERE') {
+          apiKeyInput.value = data.GEMINI_API_KEY;
+          localStorage.setItem('geminiApiKey', data.GEMINI_API_KEY);
+        }
+      })
+      .catch(() => {
+        // Không có file key.json hoặc file lỗi thì bỏ qua
+      });
   }
 
   // Save API key on change
   apiKeyInput.addEventListener('input', () => {
     localStorage.setItem('geminiApiKey', apiKeyInput.value.trim());
     apiError.style.display = 'none';
+    apiSuccess.style.display = 'none';
+  });
+
+  // Load saved Model
+  const savedModel = localStorage.getItem('geminiModel');
+  if (savedModel) {
+    modelSelect.value = savedModel;
+  }
+  
+  // Save Model on change
+  modelSelect.addEventListener('change', () => {
+    localStorage.setItem('geminiModel', modelSelect.value);
+  });
+
+  // Test API Key logic
+  testApiBtn.addEventListener('click', async () => {
+    const apiKey = apiKeyInput.value.trim();
+    if (!apiKey) {
+      apiError.textContent = 'Vui lòng nhập API Key!';
+      apiError.style.display = 'block';
+      apiSuccess.style.display = 'none';
+      return;
+    }
+    apiError.style.display = 'none';
+    apiSuccess.style.display = 'none';
+    testApiBtn.textContent = '...';
+    testApiBtn.disabled = true;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+      if (res.ok) {
+        apiSuccess.style.display = 'block';
+      } else {
+        apiError.textContent = 'API Key không hợp lệ!';
+        apiError.style.display = 'block';
+      }
+    } catch (e) {
+      apiError.textContent = 'Lỗi mạng khi kiểm tra!';
+      apiError.style.display = 'block';
+    } finally {
+      testApiBtn.textContent = 'Test';
+      testApiBtn.disabled = false;
+    }
   });
   
   // Copy button logic
@@ -80,7 +139,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const currentCV = storageResult.userCV || DEFAULT_CV.trim();
 
       // Call Gemini API
-      const analysisResult = await analyzeWithGemini(apiKey, jobDescription, currentCV);
+      const selectedModel = modelSelect.value;
+      const analysisResult = await analyzeWithGemini(apiKey, jobDescription, currentCV, selectedModel);
 
       // Render Result
       currentRawResult = analysisResult;
@@ -121,8 +181,8 @@ function extractJobDescription() {
 }
 
 // Function to call Gemini API
-async function analyzeWithGemini(apiKey, jdText, currentCV) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent?key=${apiKey}`;
+async function analyzeWithGemini(apiKey, jdText, currentCV, modelName) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
   const prompt = `
 Bạn là một chuyên gia Nhân sự và ATS (Applicant Tracking System).
