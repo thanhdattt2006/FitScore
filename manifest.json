@@ -12,8 +12,8 @@
   "host_permissions": [
     "*://*.linkedin.com/*"
   ],
-  "options_page": "options.html",
+  "options_page": "src/ui/options/options.html",
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "src/ui/popup/popup.html"
   }
 }
