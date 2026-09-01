@@ -8,17 +8,24 @@
 </head>
 <body class="options-body">
     <h1>Cài đặt Profile / CV</h1>
-    <p>Dán nội dung hồ sơ (CV) của bạn vào bên dưới. Nội dung này sẽ được lưu cục bộ trên trình duyệt và dùng để so khớp (matching) khi bạn sử dụng extension quét Job Description.</p>
+    <p>Upload file CV (định dạng PDF) của bạn. Hệ thống sẽ tự động quét văn bản và hiển thị bên dưới. Nội dung này được lưu cục bộ để dùng cho so khớp Job Description.</p>
     
+    <div class="input-group" style="margin-bottom: 15px;">
+        <label for="pdfInput">Tải lên CV (chỉ nhận file .pdf):</label>
+        <input type="file" id="pdfInput" accept="application/pdf" style="padding: 10px; border: 1px dashed #ccc; border-radius: 6px; width: 100%;" />
+        <div id="pdfStatus" style="margin-top: 8px; font-size: 13px; color: #4F46E5;"></div>
+    </div>
+
     <div class="input-group">
-        <label for="cvInput">Nội dung CV của bạn (Text):</label>
-        <textarea id="cvInput" class="large" placeholder="Ví dụ:\nỨng viên: Nguyễn Văn A - Lập trình viên Web\nKỹ năng: React, Node.js...\nKinh nghiệm: 2 năm..."></textarea>
+        <label for="cvInput">Văn bản quét được (có thể chỉnh sửa trước khi lưu):</label>
+        <textarea id="cvInput" class="large" placeholder="Nội dung CV sẽ xuất hiện ở đây sau khi quét..."></textarea>
     </div>
 
     <button id="saveBtn" class="btn-primary" style="width: auto; padding: 12px 24px;">Lưu CV</button>
     
     <div id="statusMessage" class="hidden alert-success"></div>
 
+    <script src="../../assets/pdf.min.js"></script>
     <script type="module" src="options.js"></script>
 </body>
 </html>

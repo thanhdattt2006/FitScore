@@ -15,6 +15,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const apiSuccess = document.getElementById('api-success');
   const apiError = document.getElementById('api-error');
   const modelSelect = document.getElementById('modelSelect');
+  const optionsLink = document.getElementById('optionsLink');
+
+  if (optionsLink) {
+    optionsLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      chrome.runtime.openOptionsPage ? chrome.runtime.openOptionsPage() : window.open(chrome.runtime.getURL('src/ui/options/options.html'));
+    });
+  }
 
   let currentRawResult = '';
 

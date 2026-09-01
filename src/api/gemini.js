@@ -104,3 +104,56 @@ export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName)
     return { score: 0, reason: "Lỗi phân tích: " + err.message, key_skills: [] };
   }
 }
+
+export async function cleanAndStructureCV(apiKey, rawText, modelName) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+  const prompt = `
+Bạn là một AI chuyên xử lý dữ liệu hồ sơ (CV). Nhiệm vụ của bạn là dọn dẹp và tổ chức lại nội dung CV thô được trích xuất từ PDF.
+
+Dữ liệu thô:
+---
+${rawText}
+---
+
+Hãy giải quyết theo các quy tắc sau:
+1. Làm sạch văn bản (Clean Typography): Tự động phát hiện và nối các từ bị lỗi giãn cách khoảng trắng do trích xuất PDF (Ví dụ: "Đ ạ t" -> "Đạt", "Vi ệ t" -> "Việt", "P R O J E C T S" -> "PROJECTS").
+2. Trung thực tuyệt đối: Chỉ trích xuất thông tin có trong văn bản, không tự suy diễn, không thêm bớt công nghệ hoặc số liệu không tồn tại.
+3. Phân loại chính xác (Categorization): Gom nhóm chính xác thông tin cá nhân, kỹ năng, kinh nghiệm, dự án vào đúng trường.
+4. Định dạng đầu ra: Chỉ trả về duy nhất chuỗi JSON hợp lệ, không giải thích mở đầu hay kết luận.
+
+Cấu trúc JSON bắt buộc:
+{
+  "personal_info": { "name": "", "title": "", "contact": "" },
+  "summary": "",
+  "education": [],
+  "experience": [
+     { "role": "", "company": "", "duration": "", "details": "" }
+  ],
+  "projects": [
+     { "name": "", "duration": "", "technologies": "", "details": "" }
+  ],
+  "skills": { "languages": "", "frameworks": "", "databases": "", "tools": "" }
+}
+`;
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: "application/json"
+      }
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error('Lỗi gọi API dọn dẹp CV: ' + response.status);
+  }
+
+  const data = await response.json();
+  return data.candidates[0].content.parts[0].text;
+}
+
