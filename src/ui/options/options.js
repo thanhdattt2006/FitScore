@@ -86,6 +86,87 @@ document.addEventListener('DOMContentLoaded', async () => {
   const savedCV = await storage.get('userCV');
   cvInput.value = savedCV || DEFAULT_CV.trim();
 
+  const toggleFormatBtn = document.getElementById('toggleFormatBtn');
+
+  function jsonToText(jsonStr) {
+    try {
+      const obj = JSON.parse(jsonStr);
+      
+      // Unwrap if it was previously converted from TEXT to JSON
+      if (obj.cv_content) return obj.cv_content;
+
+      let text = '';
+      if (obj.personal_info) {
+        text += `Tên: ${obj.personal_info.name || ''}\n`;
+        text += `Vị trí: ${obj.personal_info.title || ''}\n`;
+        text += `Liên hệ: ${obj.personal_info.contact || ''}\n\n`;
+      }
+      if (obj.summary) text += `Tóm tắt:\n${obj.summary}\n\n`;
+      if (obj.skills) {
+        text += `Kỹ năng:\n- Ngôn ngữ: ${obj.skills.languages || ''}\n- Framework: ${obj.skills.frameworks || ''}\n- Database: ${obj.skills.databases || ''}\n- Tool: ${obj.skills.tools || ''}\n\n`;
+      }
+      if (obj.experience && Array.isArray(obj.experience)) {
+        text += `Kinh nghiệm:\n`;
+        obj.experience.forEach(exp => {
+           text += `- ${exp.role} tại ${exp.company} (${exp.duration})\n  Chi tiết: ${exp.details}\n`;
+        });
+        text += '\n';
+      }
+      if (obj.projects && Array.isArray(obj.projects)) {
+        text += `Dự án:\n`;
+        obj.projects.forEach(p => {
+           text += `- ${p.name} (${p.duration})\n  Công nghệ: ${p.technologies}\n  Chi tiết: ${p.details}\n`;
+        });
+        text += '\n';
+      }
+      if (obj.education && Array.isArray(obj.education)) {
+         text += `Học vấn:\n`;
+         obj.education.forEach(e => {
+            if (typeof e === 'string') {
+               text += `- ${e}\n`;
+            } else {
+               const parts = Object.values(e).filter(v => v).join(' - ');
+               text += `- ${parts}\n`;
+            }
+         });
+      }
+      return text.trim() || jsonStr;
+    } catch(e) {
+      return jsonStr;
+    }
+  }
+
+  if (toggleFormatBtn) {
+    const initialVal = cvInput.value.trim();
+    let isInitiallyJson = false;
+    if (initialVal) {
+      try {
+        JSON.parse(initialVal);
+        isInitiallyJson = true;
+      } catch(e) {}
+    }
+    toggleFormatBtn.textContent = isInitiallyJson ? 'Đổi sang TEXT' : 'Đổi sang JSON';
+
+    toggleFormatBtn.addEventListener('click', () => {
+      const currentVal = cvInput.value.trim();
+      if (!currentVal) return;
+      
+      let isJson = false;
+      try {
+        JSON.parse(currentVal);
+        isJson = true;
+      } catch(e) {}
+
+      if (isJson) {
+        cvInput.value = jsonToText(currentVal);
+        toggleFormatBtn.textContent = 'Đổi sang JSON';
+      } else {
+        cvInput.value = JSON.stringify({ cv_content: currentVal }, null, 2);
+        toggleFormatBtn.textContent = 'Đổi sang TEXT';
+      }
+    });
+  }
+
   saveBtn.addEventListener('click', async () => {
     const cvText = cvInput.value.trim();
 
