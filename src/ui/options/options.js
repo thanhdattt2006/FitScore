@@ -93,10 +93,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     statusMessage.textContent = 'Đã lưu CV thành công!';
     statusMessage.className = 'success';
-    statusMessage.style.display = 'block';
+    statusMessage.classList.remove('hidden');
 
     setTimeout(() => {
-      statusMessage.style.display = 'none';
+      statusMessage.classList.add('hidden');
     }, 3000);
   });
 });

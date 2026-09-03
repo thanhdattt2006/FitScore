@@ -106,9 +106,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Phân tích 1 Job hiện tại
   analyzeBtn.addEventListener('click', async () => {
     const apiKey = apiKeyInput.value.trim();
-    errorContainer.style.display = 'none';
-    resultContainer.style.display = 'none';
-    copyBtn.style.display = 'none';
+    errorContainer.classList.add('hidden');
+    resultContainer.classList.add('hidden');
+    copyBtn.classList.add('hidden');
 
     if (!apiKey) {
       document.getElementById('api-error').classList.remove('hidden');
@@ -144,12 +144,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       currentRawResult = analysisResult;
       resultContainer.innerHTML = marked.parse(analysisResult);
-      resultContainer.style.display = 'block';
-      copyBtn.style.display = 'inline-block';
+      resultContainer.classList.remove('hidden');
+      copyBtn.classList.remove('hidden');
       
     } catch (error) {
       errorContainer.textContent = 'Lỗi: ' + error.message;
-      errorContainer.style.display = 'block';
+      errorContainer.classList.remove('hidden');
     } finally {
       analyzeBtn.disabled = false;
       document.getElementById('btnText').textContent = 'Quét JD & Phân tích';
