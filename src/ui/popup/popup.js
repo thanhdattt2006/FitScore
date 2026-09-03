@@ -1,5 +1,4 @@
-import { analyzeWithGemini, evaluateJobBulk } from '../../api/gemini.js';
-import { searchLinkedInJobs, getJobDetail } from '../../api/linkedin.js';
+import { analyzeWithGemini } from '../../api/gemini.js';
 import { extractJobDescription } from '../../utils/dom.js';
 
 // Khởi tạo mặc định
@@ -163,6 +162,40 @@ document.addEventListener('DOMContentLoaded', async () => {
   const bulkProgress = document.getElementById('bulk-progress');
   const bulkBtnText = document.getElementById('bulkBtnText');
 
+  // Khôi phục trạng thái nếu background đang chạy
+  chrome.storage.local.get(['bulkScanState'], (result) => {
+    if (result.bulkScanState && !result.bulkScanState.isFinished) {
+      bulkScanBtn.disabled = true;
+      bulkBtnText.textContent = 'Đang quét ngầm...';
+      bulkProgress.classList.remove('hidden');
+      bulkProgress.textContent = result.bulkScanState.message;
+      bulkProgress.style.color = '#4b5563';
+    } else if (result.bulkScanState && result.bulkScanState.isFinished) {
+      bulkProgress.classList.remove('hidden');
+      bulkProgress.textContent = result.bulkScanState.message;
+      bulkProgress.style.color = result.bulkScanState.isError ? '#ef4444' : '#10b981';
+    }
+  });
+
+  // Lắng nghe tiến độ từ background
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg.type === 'BULK_SCAN_PROGRESS') {
+      const { state } = msg;
+      bulkProgress.classList.remove('hidden');
+      bulkProgress.textContent = state.message;
+      
+      if (!state.isFinished) {
+        bulkScanBtn.disabled = true;
+        bulkBtnText.textContent = 'Đang quét ngầm...';
+        bulkProgress.style.color = '#4b5563';
+      } else {
+        bulkScanBtn.disabled = false;
+        bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất File';
+        bulkProgress.style.color = state.isError ? '#ef4444' : '#10b981';
+      }
+    }
+  });
+
   bulkScanBtn.addEventListener('click', async () => {
     const apiKey = apiKeyInput.value.trim();
     if (!apiKey) {
@@ -171,71 +204,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     bulkScanBtn.disabled = true;
-    bulkBtnText.textContent = 'Đang quét...';
+    bulkBtnText.textContent = 'Bắt đầu...';
     bulkProgress.classList.remove('hidden');
-    bulkProgress.textContent = 'Đang lấy danh sách Job...';
+    bulkProgress.textContent = 'Đang đẩy lệnh xuống Background...';
     bulkProgress.style.color = '#4b5563';
 
     try {
       const keywords = bulkKeyword.value.trim() || "Junior Java Developer";
       const location = bulkLocation.value.trim() || "Australia";
-      const limit = 5;
-
-      const jobs = await searchLinkedInJobs(keywords, location, limit);
-      if (jobs.length === 0) {
-        throw new Error('Không tìm thấy job nào!');
-      }
-
-      bulkProgress.textContent = `Tìm thấy ${jobs.length} jobs. Bắt đầu phân tích...`;
-
+      
       const storageResult = await chrome.storage.local.get(['userCV']);
       const currentCV = storageResult.userCV || DEFAULT_CV.trim();
       const selectedModel = modelSelect.value;
+      const limit = 10;
 
-      const rankedResults = [];
-
-      for (let i = 0; i < jobs.length; i++) {
-        const job = jobs[i];
-        bulkProgress.textContent = `Đang phân tích [${i + 1}/${jobs.length}]: ${job.title}...`;
-        
-        const jdText = await getJobDetail(job);
-        const evalResult = await evaluateJobBulk(apiKey, job, jdText, currentCV, selectedModel);
-
-        rankedResults.push({
-          ...job,
-          score: evalResult.score || 0,
-          reason: evalResult.reason || "Không đánh giá được",
-          keySkills: evalResult.key_skills || []
-        });
-
-        if (i < jobs.length - 1) {
-          bulkProgress.textContent = `Nghỉ 4s tránh quá tải API...`;
-          await new Promise(r => setTimeout(r, 4100));
+      // Gửi lệnh xuống Background Worker
+      chrome.runtime.sendMessage({
+        type: 'START_BULK_SCAN',
+        payload: {
+          apiKey,
+          keywords,
+          location,
+          currentCV,
+          selectedModel,
+          limit
         }
-      }
-
-      rankedResults.sort((a, b) => b.score - a.score);
-
-      let mdContent = `# Bảng Xếp Hạng Job Tương Thích (Target: ${location})\n\n`;
-      mdContent += `*Cập nhật: ${new Date().toLocaleString()}*\n\n`;
-      mdContent += `| Điểm Match | Vị Trí | Công Ty | Đánh Giá Nhanh | Link Ứng Tuyển |\n`;
-      mdContent += `| :---: | :--- | :--- | :--- | :--- |\n`;
-
-      rankedResults.forEach(j => {
-        const scoreColor = j.score >= 80 ? '(High)' : j.score >= 60 ? '(Medium)' : '(Low)';
-        mdContent += `| **${j.score}%** ${scoreColor} | ${j.title} | ${j.company} | ${j.reason} | [Apply Here](${j.link}) |\n`;
       });
-
-      const blob = new Blob([mdContent], { type: 'text/markdown' });
-      const url = URL.createObjectURL(blob);
-      chrome.downloads.download({ url: url, filename: 'ranked_jobs.md', saveAs: true });
-
-      bulkProgress.textContent = 'Hoàn tất! File đã được tải xuống.';
-      bulkProgress.style.color = '#10b981';
+      
     } catch (error) {
       bulkProgress.textContent = 'Lỗi: ' + error.message;
       bulkProgress.style.color = '#ef4444';
-    } finally {
       bulkScanBtn.disabled = false;
       bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất File';
     }

@@ -9,24 +9,24 @@ export async function searchLinkedInJobs(keywords, location, limit = 5) {
   const res = await fetch(url);
   const html = await res.text();
   
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, 'text/html');
   const jobs = [];
-
-  const listItems = doc.querySelectorAll('li');
-  for (let i = 0; i < listItems.length; i++) {
+  const listItems = html.split('<li');
+  
+  for (let i = 1; i < listItems.length; i++) {
     if (jobs.length >= limit) break;
-    const el = listItems[i];
+    const itemHtml = listItems[i];
     
-    const titleEl = el.querySelector('.base-search-card__title');
-    const companyEl = el.querySelector('.base-search-card__subtitle');
-    const linkEl = el.querySelector('.base-card__full-link');
-    const cardEl = el.querySelector('.base-card');
-
-    const title = titleEl ? titleEl.textContent.trim() : '';
-    const company = companyEl ? companyEl.textContent.trim() : '';
-    const link = linkEl ? linkEl.getAttribute('href').split('?')[0] : '';
-    const entityUrn = cardEl ? cardEl.getAttribute('data-entity-urn') : '';
+    const titleMatch = itemHtml.match(/class="[^"]*base-search-card__title[^"]*"[^>]*>([\s\S]*?)<\/(?:h3|h4)>/);
+    const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+    
+    const companyMatch = itemHtml.match(/class="[^"]*base-search-card__subtitle[^"]*"[^>]*>([\s\S]*?)<\/(?:h3|h4)>/);
+    const company = companyMatch ? companyMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+    
+    const linkMatch = itemHtml.match(/class="[^"]*base-card__full-link[^"]*"[^>]*href="([^"?]+)[^"]*"/);
+    const link = linkMatch ? linkMatch[1].trim() : '';
+    
+    const urnMatch = itemHtml.match(/data-entity-urn="([^"]+)"/);
+    const entityUrn = urnMatch ? urnMatch[1] : '';
     const jobId = entityUrn ? entityUrn.split(':').pop() : '';
 
     if (title && link) {
@@ -44,17 +44,17 @@ export async function getJobDetail(job) {
     const res = await fetch(url);
     const html = await res.text();
     
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html, 'text/html');
+    const contentMatch = html.match(/class="[^"]*show-more-less-html__markup[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+    if (!contentMatch) return job.title;
     
-    const elementsToRemove = doc.querySelectorAll('script, style');
-    elementsToRemove.forEach(el => el.remove());
+    let text = contentMatch[1];
     
-    const contentEl = doc.querySelector('.show-more-less-html__markup');
-    if (!contentEl) return job.title;
+    text = text.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ' ');
+    text = text.replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, ' ');
+    text = text.replace(/<[^>]+>/g, ' ');
+    text = text.replace(/\s+/g, ' ').trim();
     
-    let text = contentEl.textContent || contentEl.innerText;
-    return text.replace(/\s+/g, ' ').trim().substring(0, 3000);
+    return text.substring(0, 3000);
   } catch {
     return job.title;
   }
