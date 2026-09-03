@@ -32,19 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const savedModel = localStorage.getItem('selectedModel');
   if (savedModel) modelSelect.value = savedModel;
 
-  // Tự động nạp key.json nếu ở chế độ dev
-  if (!savedApiKey) {
-    try {
-      const response = await fetch(chrome.runtime.getURL('key.json'));
-      const keyData = await response.json();
-      if (keyData.GEMINI_API_KEY && keyData.GEMINI_API_KEY !== 'YOUR_API_KEY_HERE') {
-        apiKeyInput.value = keyData.GEMINI_API_KEY;
-        localStorage.setItem('geminiApiKey', keyData.GEMINI_API_KEY);
-      }
-    } catch (e) {
-      console.log('Không tìm thấy file key.json tự động.');
-    }
-  }
+
 
   // Lưu Model khi thay đổi
   modelSelect.addEventListener('change', (e) => {
