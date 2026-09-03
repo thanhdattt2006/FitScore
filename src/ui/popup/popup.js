@@ -147,41 +147,54 @@ document.addEventListener('DOMContentLoaded', async () => {
   const bulkScanBtn = document.getElementById('bulkScanBtn');
   const bulkKeyword = document.getElementById('bulkKeyword');
   const bulkLocation = document.getElementById('bulkLocation');
-  const bulkProgress = document.getElementById('bulk-progress');
   const bulkBtnText = document.getElementById('bulkBtnText');
+  
+  const bulkTime = document.getElementById('bulkTime');
+  const bulkLimit = document.getElementById('bulkLimit');
+  const bulkCancelBtn = document.getElementById('bulkCancelBtn');
+  const bulkProgressContainer = document.getElementById('bulk-progress-container');
+  const bulkProgressText = document.getElementById('bulk-progress-text');
+  const bulkProgressFill = document.getElementById('bulk-progress-fill');
 
-  // Khôi phục trạng thái nếu background đang chạy
-  chrome.storage.local.get(['bulkScanState'], (result) => {
-    if (result.bulkScanState && !result.bulkScanState.isFinished) {
+  function updateProgressUI(state) {
+    bulkProgressContainer.classList.remove('hidden');
+    bulkProgressText.textContent = state.message;
+    bulkProgressFill.style.width = (state.progress || 0) + '%';
+    
+    if (!state.isFinished) {
       bulkScanBtn.disabled = true;
       bulkBtnText.textContent = 'Đang quét ngầm...';
-      bulkProgress.classList.remove('hidden');
-      bulkProgress.textContent = result.bulkScanState.message;
-      bulkProgress.style.color = '#4b5563';
-    } else if (result.bulkScanState && result.bulkScanState.isFinished) {
-      bulkProgress.classList.remove('hidden');
-      bulkProgress.textContent = result.bulkScanState.message;
-      bulkProgress.style.color = result.bulkScanState.isError ? '#ef4444' : '#10b981';
+      bulkCancelBtn.classList.remove('hidden');
+      bulkProgressText.style.color = '#4b5563';
+      bulkProgressFill.style.background = '#10b981';
+    } else {
+      bulkScanBtn.disabled = false;
+      bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất File';
+      bulkCancelBtn.classList.add('hidden');
+      bulkProgressText.style.color = state.isError ? '#ef4444' : '#10b981';
+      bulkProgressFill.style.background = state.isError ? '#ef4444' : '#10b981';
+    }
+  }
+
+  chrome.storage.local.get(['bulkScanState'], (result) => {
+    if (result.bulkScanState) {
+      updateProgressUI(result.bulkScanState);
     }
   });
 
-  // Lắng nghe tiến độ từ background
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg.type === 'BULK_SCAN_PROGRESS') {
-      const { state } = msg;
-      bulkProgress.classList.remove('hidden');
-      bulkProgress.textContent = state.message;
-      
-      if (!state.isFinished) {
-        bulkScanBtn.disabled = true;
-        bulkBtnText.textContent = 'Đang quét ngầm...';
-        bulkProgress.style.color = '#4b5563';
-      } else {
-        bulkScanBtn.disabled = false;
-        bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất File';
-        bulkProgress.style.color = state.isError ? '#ef4444' : '#10b981';
-      }
+      updateProgressUI(msg.state);
     }
+  });
+
+  bulkCancelBtn.addEventListener('click', () => {
+    bulkCancelBtn.disabled = true;
+    bulkCancelBtn.textContent = '...';
+    chrome.runtime.sendMessage({ type: 'STOP_BULK_SCAN' }, () => {
+      bulkCancelBtn.disabled = false;
+      bulkCancelBtn.textContent = 'Hủy';
+    });
   });
 
   bulkScanBtn.addEventListener('click', async () => {
@@ -193,9 +206,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     bulkScanBtn.disabled = true;
     bulkBtnText.textContent = 'Bắt đầu...';
-    bulkProgress.classList.remove('hidden');
-    bulkProgress.textContent = 'Đang đẩy lệnh xuống Background...';
-    bulkProgress.style.color = '#4b5563';
+    bulkCancelBtn.classList.remove('hidden');
+    
+    bulkProgressContainer.classList.remove('hidden');
+    bulkProgressText.textContent = 'Đang đẩy lệnh xuống Background...';
+    bulkProgressText.style.color = '#4b5563';
+    bulkProgressFill.style.width = '0%';
+    bulkProgressFill.style.background = '#10b981';
 
     try {
       const keywords = bulkKeyword.value.trim() || "Junior Java Developer";
@@ -204,9 +221,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const storageResult = await chrome.storage.local.get(['userCV']);
       const currentCV = storageResult.userCV || DEFAULT_CV.trim();
       const selectedModel = modelSelect.value;
-      const limit = 10;
+      const limit = parseInt(bulkLimit.value) || 10;
+      const timeFilter = bulkTime.value;
 
-      // Gửi lệnh xuống Background Worker
       chrome.runtime.sendMessage({
         type: 'START_BULK_SCAN',
         payload: {
@@ -215,15 +232,18 @@ document.addEventListener('DOMContentLoaded', async () => {
           location,
           currentCV,
           selectedModel,
-          limit
+          limit,
+          timeFilter
         }
       });
       
     } catch (error) {
-      bulkProgress.textContent = 'Lỗi: ' + error.message;
-      bulkProgress.style.color = '#ef4444';
+      bulkProgressText.textContent = 'Lỗi: ' + error.message;
+      bulkProgressText.style.color = '#ef4444';
+      bulkProgressFill.style.background = '#ef4444';
       bulkScanBtn.disabled = false;
       bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất File';
+      bulkCancelBtn.classList.add('hidden');
     }
   });
 });

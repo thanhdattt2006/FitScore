@@ -3,10 +3,14 @@
  * Xử lý cào dữ liệu từ LinkedIn guest endpoints
  */
 
-export async function searchLinkedInJobs(keywords, location, limit = 5) {
-  const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(keywords)}&location=${encodeURIComponent(location)}&start=0`;
+export async function searchLinkedInJobs(keywords, location, limit = 5, timeFilter = '', signal = null) {
+  let url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(keywords)}&location=${encodeURIComponent(location)}&start=0`;
   
-  const res = await fetch(url);
+  if (timeFilter) {
+    url += `&f_TPR=${encodeURIComponent(timeFilter)}`;
+  }
+  
+  const res = await fetch(url, { signal });
   const html = await res.text();
   
   const jobs = [];
@@ -37,11 +41,11 @@ export async function searchLinkedInJobs(keywords, location, limit = 5) {
   return jobs;
 }
 
-export async function getJobDetail(job) {
+export async function getJobDetail(job, signal = null) {
   if (!job.jobId) return job.title;
   try {
     const url = `https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${job.jobId}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal });
     const html = await res.text();
     
     const contentMatch = html.match(/class="[^"]*show-more-less-html__markup[^"]*"[^>]*>([\s\S]*?)<\/div>/);

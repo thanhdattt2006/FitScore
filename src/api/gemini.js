@@ -55,7 +55,7 @@ Hãy phân tích và trả về kết quả định dạng Markdown rõ ràng, g
   return data.candidates[0].content.parts[0].text;
 }
 
-export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName) {
+export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName, signal = null) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
   const prompt = `
@@ -73,6 +73,7 @@ export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName)
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal,
       body: JSON.stringify({ 
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
