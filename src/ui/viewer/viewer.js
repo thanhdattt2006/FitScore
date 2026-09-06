@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const viewerEmptyState = document.getElementById('viewerEmptyState');
   const openFileBtn = document.getElementById('openFileBtn');
   const viewerFileInput = document.getElementById('viewerFileInput');
+  const clearCacheBtn = document.getElementById('clearCacheBtn');
 
   function renderMarkdown(mdText) {
     if (!mdText || !mdText.trim()) {
@@ -31,7 +32,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderMarkdown('');
   }
 
-  // 2. Mở file từ máy tính
+  // 2. Xóa cache kết quả cũ
+  if (clearCacheBtn) {
+    clearCacheBtn.addEventListener('click', async () => {
+      await chrome.storage.local.remove(['latestBulkMarkdown', 'latestScanDate']);
+      renderMarkdown('');
+    });
+  }
+
+  // 3. Mở file từ máy tính
   if (openFileBtn && viewerFileInput) {
     openFileBtn.addEventListener('click', () => {
       viewerFileInput.value = '';

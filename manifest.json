@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Quick ATS Job Tailor",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Tự động trích xuất JD và dùng Gemini phân tích độ khớp với CV",
   "permissions": [
     "activeTab",
