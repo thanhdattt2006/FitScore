@@ -25,20 +25,25 @@ body {
   padding: 40px;
 }
 
-/* Cho viewer tab */
+/* Cho viewer tab (Full màn hình 100%) */
 .viewer-body {
-  max-width: 1050px;
-  margin: 0 auto;
-  padding: 36px 24px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 24px 36px;
+  box-sizing: border-box;
 }
 
 #viewerContent {
+  width: 100%;
+  box-sizing: border-box;
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   padding: 24px 32px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   line-height: 1.6;
+  overflow-x: auto;
 }
 
 #viewerContent table {
@@ -50,13 +55,15 @@ body {
 
 #viewerContent th, #viewerContent td {
   border: 1px solid #e5e7eb;
-  padding: 10px 12px;
+  padding: 10px 14px;
   text-align: left;
+  vertical-align: top;
 }
 
 #viewerContent th {
   background-color: #f9fafb;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 #viewerContent blockquote {

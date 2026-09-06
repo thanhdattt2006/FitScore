@@ -52,7 +52,9 @@ async function runBulkScan(payload) {
         score: evalResult.score || 0,
         reason: evalResult.reason || "Không đánh giá được",
         matchedSkills: evalResult.matched_skills || evalResult.key_skills || [],
-        missingSkills: evalResult.missing_skills || []
+        missingSkills: evalResult.missing_skills || [],
+        coreGap: evalResult.core_gap || evalResult.reason || "Không rõ",
+        actionAdvice: evalResult.action_advice || "Chuẩn bị kỹ JD trước khi ứng tuyển"
       });
 
       if (i < jobs.length - 1 && !isCancelled) {
@@ -99,13 +101,14 @@ async function runBulkScan(payload) {
       mdContent += `> Đã lọc ${totalScanned - finalResults.length} jobs có điểm dưới ${minScore}%. Còn lại ${finalResults.length} jobs phù hợp.\n\n`;
     }
 
-    mdContent += `| Điểm Match | Vị Trí | Công Ty | Đánh Giá Khách Quan | Kỹ Năng Còn Thiếu | Link Ứng Tuyển |\n`;
-    mdContent += `| :---: | :--- | :--- | :--- | :--- | :--- |\n`;
+    mdContent += `| Điểm Match | Vị Trí | Công Ty | Kỹ Năng Khớp | Điểm Thiếu Cụ Thể | Lỗ Hổng Lớn Nhất | Lời Khuyên Ứng Tuyển | Link |\n`;
+    mdContent += `| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n`;
 
     finalResults.forEach(j => {
-      const scoreTag = j.score >= 80 ? '(Cao)' : j.score >= 60 ? '(Trung bình)' : '(Thấp)';
+      const scoreTag = j.score >= 80 ? '🔥 Cao' : j.score >= 60 ? '👍 T.Bình' : '⚠️ Thấp';
+      const matched = j.matchedSkills && j.matchedSkills.length ? j.matchedSkills.join(', ') : 'Chưa rõ';
       const missing = j.missingSkills && j.missingSkills.length ? j.missingSkills.join(', ') : 'Không đáng kể';
-      mdContent += `| **${j.score}%** ${scoreTag} | ${j.title} | ${j.company} | ${j.reason} | ${missing} | [Apply Here](${j.link}) |\n`;
+      mdContent += `| **${j.score}%** (${scoreTag}) | ${j.title} | ${j.company} | ${matched} | ${missing} | ${j.coreGap} | ${j.actionAdvice} | [Apply Here](${j.link}) |\n`;
     });
 
     // 2. Lưu kết quả Markdown vào storage để đọc trực tiếp trong extension và tải file .md

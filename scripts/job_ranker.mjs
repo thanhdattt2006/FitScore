@@ -112,9 +112,17 @@ async function evaluateJob(job, jdText) {
                 type: "ARRAY",
                 items: { type: "STRING" },
                 description: "Critical skills or experience required by JD that are absent in CV"
+              },
+              core_gap: {
+                type: "STRING",
+                description: "The single biggest flaw or missing requirement causing score deduction in Vietnamese under 25 words"
+              },
+              action_advice: {
+                type: "STRING",
+                description: "Specific, actionable advice for the candidate to address gaps or prepare in Vietnamese under 25 words"
               }
             },
-            required: ["score", "reason", "matched_skills", "missing_skills"]
+            required: ["score", "reason", "matched_skills", "missing_skills", "core_gap", "action_advice"]
           }
         }
       })
@@ -128,7 +136,7 @@ async function evaluateJob(job, jdText) {
     return JSON.parse(text);
   } catch (err) {
     console.error("Lỗi phân tích Gemini:", err.message);
-    return { score: 0, reason: "Lỗi phân tích", matched_skills: [], missing_skills: [] };
+    return { score: 0, reason: "Lỗi phân tích", matched_skills: [], missing_skills: [], core_gap: "Lỗi kết nối", action_advice: "Kiểm tra lại mạng" };
   }
 }
 
@@ -173,7 +181,9 @@ async function main() {
       score: evalResult.score,
       reason: evalResult.reason,
       matchedSkills: evalResult.matched_skills || evalResult.key_skills || [],
-      missingSkills: evalResult.missing_skills || []
+      missingSkills: evalResult.missing_skills || [],
+      coreGap: evalResult.core_gap || evalResult.reason || "Không rõ",
+      actionAdvice: evalResult.action_advice || "Chuẩn bị kỹ JD trước khi ứng tuyển"
     };
 
     rankedResults.push({ ...job, ...resultToSave });
@@ -193,13 +203,14 @@ async function main() {
   // Xuất file Markdown
   let mdContent = `# 🚀 Bảng Xếp Hạng Job Tương Thích (Target: ${LOCATION})\n\n`;
   mdContent += `*Cập nhật: ${new Date().toLocaleString()}*\n\n`;
-  mdContent += `| Điểm Match | Vị Trí | Công Ty | Đánh Giá Khách Quan | Kỹ Năng Còn Thiếu | Link Ứng Tuyển |\n`;
-  mdContent += `| :---: | :--- | :--- | :--- | :--- | :--- |\n`;
+  mdContent += `| Điểm Match | Vị Trí | Công Ty | Kỹ Năng Khớp | Điểm Thiếu Cụ Thể | Lỗ Hổng Lớn Nhất | Lời Khuyên Ứng Tuyển | Link |\n`;
+  mdContent += `| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n`;
 
   rankedResults.forEach(j => {
     const scoreColor = j.score >= 80 ? '🔥' : j.score >= 60 ? '👍' : '❌';
+    const matched = j.matchedSkills && j.matchedSkills.length ? j.matchedSkills.join(', ') : 'Chưa rõ';
     const missing = j.missingSkills && j.missingSkills.length ? j.missingSkills.join(', ') : 'Không đáng kể';
-    mdContent += `| **${j.score}%** ${scoreColor} | ${j.title} | ${j.company} | ${j.reason} | ${missing} | [Apply Here](${j.link}) |\n`;
+    mdContent += `| **${j.score}%** ${scoreColor} | ${j.title} | ${j.company} | ${matched} | ${missing} | ${j.coreGap} | ${j.actionAdvice} | [Apply Here](${j.link}) |\n`;
   });
 
   fs.writeFileSync('ranked_jobs.md', mdContent);

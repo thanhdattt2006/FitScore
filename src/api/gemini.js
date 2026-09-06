@@ -98,9 +98,17 @@ export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName,
                 type: "ARRAY",
                 items: { type: "STRING" },
                 description: "Critical skills or experience required by JD that are absent in CV"
+              },
+              core_gap: {
+                type: "STRING",
+                description: "The single biggest flaw or missing requirement causing score deduction in Vietnamese under 25 words"
+              },
+              action_advice: {
+                type: "STRING",
+                description: "Specific, actionable advice for the candidate to address gaps or prepare in Vietnamese under 25 words"
               }
             },
-            required: ["score", "reason", "matched_skills", "missing_skills"]
+            required: ["score", "reason", "matched_skills", "missing_skills", "core_gap", "action_advice"]
           }
         }
       })
@@ -113,7 +121,7 @@ export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName,
     const text = data.candidates[0].content.parts[0].text;
     return JSON.parse(text);
   } catch (err) {
-    return { score: 0, reason: "Lỗi phân tích: " + err.message, matched_skills: [], missing_skills: [] };
+    return { score: 0, reason: "Lỗi phân tích: " + err.message, matched_skills: [], missing_skills: [], core_gap: "Lỗi kết nối API", action_advice: "Kiểm tra lại kết nối hoặc API Key" };
   }
 }
 
