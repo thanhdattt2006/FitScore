@@ -15,18 +15,34 @@ document.addEventListener('DOMContentLoaded', async () => {
   const apiError = document.getElementById('api-error');
   const modelSelect = document.getElementById('modelSelect');
   const optionsLink = document.getElementById('optionsLink');
+  const viewerLink = document.getElementById('viewerLink');
+  const openViewerTabBtn = document.getElementById('openViewerTabBtn');
   const resultHeader = document.getElementById('result-header');
   const resultTitle = document.getElementById('result-title');
   const closeResultBtn = document.getElementById('closeResultBtn');
-  const viewLastScanBtn = document.getElementById('viewLastScanBtn');
-  const openMdFileBtn = document.getElementById('openMdFileBtn');
-  const mdFileInput = document.getElementById('mdFileInput');
+
+  function openMarkdownViewer() {
+    chrome.tabs.create 
+      ? chrome.tabs.create({ url: chrome.runtime.getURL('src/ui/viewer/viewer.html') })
+      : window.open(chrome.runtime.getURL('src/ui/viewer/viewer.html'));
+  }
 
   if (optionsLink) {
     optionsLink.addEventListener('click', (e) => {
       e.preventDefault();
       chrome.runtime.openOptionsPage ? chrome.runtime.openOptionsPage() : window.open(chrome.runtime.getURL('src/ui/options/options.html'));
     });
+  }
+
+  if (viewerLink) {
+    viewerLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      openMarkdownViewer();
+    });
+  }
+
+  if (openViewerTabBtn) {
+    openViewerTabBtn.addEventListener('click', openMarkdownViewer);
   }
 
   let currentRawResult = '';
@@ -45,40 +61,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     closeResultBtn.addEventListener('click', () => {
       resultContainer.classList.add('hidden');
       resultHeader.classList.add('hidden');
-    });
-  }
-
-  async function checkLatestMarkdown() {
-    const res = await chrome.storage.local.get(['latestBulkMarkdown']);
-    if (res.latestBulkMarkdown && viewLastScanBtn) {
-      viewLastScanBtn.classList.remove('hidden');
-    }
-  }
-  checkLatestMarkdown();
-
-  if (viewLastScanBtn) {
-    viewLastScanBtn.addEventListener('click', async () => {
-      const res = await chrome.storage.local.get(['latestBulkMarkdown', 'latestScanDate']);
-      if (res.latestBulkMarkdown) {
-        displayMarkdown(`Bảng Xếp Hạng Job (${res.latestScanDate || 'Gần nhất'})`, res.latestBulkMarkdown);
-      }
-    });
-  }
-
-  if (openMdFileBtn && mdFileInput) {
-    openMdFileBtn.addEventListener('click', () => {
-      mdFileInput.value = '';
-      mdFileInput.click();
-    });
-
-    mdFileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        displayMarkdown(`File: ${file.name}`, evt.target.result);
-      };
-      reader.readAsText(file);
     });
   }
 
@@ -239,13 +221,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       bulkProgressFill.style.background = '#10b981';
     } else {
       bulkScanBtn.disabled = false;
-      bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất Markdown';
+      bulkBtnText.textContent = 'Quét Hàng Loạt';
       bulkCancelBtn.classList.add('hidden');
       bulkProgressText.style.color = state.isError ? '#ef4444' : '#10b981';
       bulkProgressFill.style.background = state.isError ? '#ef4444' : '#10b981';
-      if (!state.isError && viewLastScanBtn) {
-        viewLastScanBtn.classList.remove('hidden');
-      }
     }
   }
 
@@ -321,7 +300,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       bulkProgressText.style.color = '#ef4444';
       bulkProgressFill.style.background = '#ef4444';
       bulkScanBtn.disabled = false;
-      bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất Markdown';
+      bulkBtnText.textContent = 'Quét Hàng Loạt';
       bulkCancelBtn.classList.add('hidden');
     }
   });

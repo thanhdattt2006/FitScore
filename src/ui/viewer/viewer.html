@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo Cáo Tuyển Dụng & Markdown Viewer - MatchCV</title>
+  <link href="../../assets/style.css" rel="stylesheet">
+</head>
+<body class="viewer-body">
+  <div class="flex-row" style="justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; padding-bottom: 16px;">
+    <div>
+      <h1 style="margin-bottom: 6px;">Trình Đọc Báo Cáo Tuyển Dụng & Markdown</h1>
+      <p style="margin: 0; color: #6b7280; font-size: 13px;">Xem báo cáo việc làm xếp hạng theo độ khớp CV hoặc đọc bất kỳ file Markdown nào.</p>
+    </div>
+    <div class="flex-row" style="margin: 0; gap: 8px;">
+      <input type="file" id="viewerFileInput" accept=".md,.markdown,.txt" class="hidden">
+      <button id="openFileBtn" class="btn-secondary w-auto" style="font-size: 12px; padding: 8px 14px;">
+        📂 Mở file .md
+      </button>
+      <button id="copyMdBtn" class="btn-secondary w-auto" style="font-size: 12px; padding: 8px 14px;">
+        📋 Copy Markdown
+      </button>
+      <button id="downloadMdBtn" class="btn-primary w-auto" style="font-size: 12px; padding: 8px 14px; margin: 0;">
+        ⬇️ Tải file .md
+      </button>
+    </div>
+  </div>
+
+  <div id="viewerEmptyState" class="text-center hidden" style="padding: 60px 20px; color: #9ca3af;">
+    <p style="font-size: 16px; font-weight: 600; margin-bottom: 8px; color: #4b5563;">Chưa có dữ liệu Markdown nào</p>
+    <p style="font-size: 13px;">Hãy thực hiện "Quét Hàng Loạt" từ tiện ích hoặc bấm nút "Mở file .md" ở góc trên để đọc file từ máy tính.</p>
+  </div>
+
+  <div id="viewerContent" class="hidden"></div>
+
+  <script src="../../assets/marked.min.js"></script>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

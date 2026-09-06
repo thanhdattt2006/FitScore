@@ -16,18 +16,32 @@
       "
     >
       <h2 style="margin: 0">Quick ATS Job Tailor</h2>
-      <a
-        href="#"
-        id="optionsLink"
-        style="
-          font-size: 14px;
-          font-weight: 500;
-          color: #4f46e5;
-          text-decoration: none;
-          cursor: pointer;
-        "
-        >⚙ Cài đặt CV</a
-      >
+      <div class="flex-row" style="margin: 0; gap: 10px; align-items: center;">
+        <a
+          href="#"
+          id="viewerLink"
+          style="
+            font-size: 13px;
+            font-weight: 500;
+            color: #4f46e5;
+            text-decoration: none;
+            cursor: pointer;
+          "
+          >📄 Đọc MD</a
+        >
+        <a
+          href="#"
+          id="optionsLink"
+          style="
+            font-size: 13px;
+            font-weight: 500;
+            color: #4f46e5;
+            text-decoration: none;
+            cursor: pointer;
+          "
+          >⚙ Cài đặt CV</a
+        >
+      </div>
     </div>
 
     <div class="input-group">
@@ -110,12 +124,6 @@
       </div>
 
       <div class="flex-row" style="margin-bottom: 8px;">
-        <select id="bulkTime" class="flex-1">
-          <option value="">Mọi lúc</option>
-          <option value="r86400">24 giờ qua</option>
-          <option value="r604800">1 tuần qua</option>
-          <option value="r2592000">1 tháng qua</option>
-        </select>
         <select id="bulkMinScore" class="flex-1">
           <option value="0">Điểm: Mọi mức</option>
           <option value="50">Điểm ≥ 50%</option>
@@ -123,31 +131,31 @@
           <option value="70">Điểm ≥ 70%</option>
           <option value="80">Điểm ≥ 80%</option>
         </select>
-        <select id="bulkLimit" style="width: 85px;">
-          <option value="5">5 Jobs</option>
-          <option value="10" selected>10 Jobs</option>
-          <option value="20">20 Jobs</option>
+        <select id="bulkLimit" class="flex-1">
+          <option value="5">Quét 5 Jobs</option>
+          <option value="10" selected>Quét 10 Jobs</option>
+          <option value="20">Quét 20 Jobs</option>
         </select>
       </div>
 
       <div class="flex-row" style="margin-bottom: 8px;">
+        <select id="bulkTime" style="width: 105px;">
+          <option value="">Mọi lúc</option>
+          <option value="r86400">24 giờ qua</option>
+          <option value="r604800">1 tuần qua</option>
+          <option value="r2592000">1 tháng qua</option>
+        </select>
         <button id="bulkScanBtn" class="btn-success" style="flex: 1; margin: 0;">
-          <span id="bulkBtnText">Quét Hàng Loạt & Xuất Markdown</span>
+          <span id="bulkBtnText">Quét Hàng Loạt</span>
         </button>
-        <button id="bulkCancelBtn" class="btn-error hidden" style="flex: 0 0 auto; margin: 0; padding: 0 16px; margin-left: 8px; background-color: #ef4444;">
+        <button id="bulkCancelBtn" class="btn-error hidden" style="flex: 0 0 auto; margin: 0; padding: 0 12px; margin-left: 6px; background-color: #ef4444;">
           Hủy
         </button>
       </div>
 
-      <div class="flex-row" style="margin-top: 8px; gap: 8px;">
-        <button id="viewLastScanBtn" class="btn-secondary flex-1 hidden" style="font-size: 11px; padding: 6px 8px;">
-          📄 Xem kết quả quét gần nhất
-        </button>
-        <input type="file" id="mdFileInput" accept=".md,.markdown,.txt" class="hidden" />
-        <button id="openMdFileBtn" class="btn-secondary flex-1" style="font-size: 11px; padding: 6px 8px;">
-          📂 Đọc file .md từ máy
-        </button>
-      </div>
+      <button id="openViewerTabBtn" class="btn-secondary" style="width: 100%; font-size: 12px; padding: 7px;">
+        📄 Mở Báo Cáo MD (Tab mới)
+      </button>
 
       <div id="bulk-progress-container" class="hidden" style="margin-top: 12px;">
         <div id="bulk-progress-text" class="text-center" style="font-size: 12px; margin-bottom: 4px; color: #4b5563;">Đang chuẩn bị...</div>
