@@ -15,6 +15,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   const apiError = document.getElementById('api-error');
   const modelSelect = document.getElementById('modelSelect');
   const optionsLink = document.getElementById('optionsLink');
+  const resultHeader = document.getElementById('result-header');
+  const resultTitle = document.getElementById('result-title');
+  const closeResultBtn = document.getElementById('closeResultBtn');
+  const viewLastScanBtn = document.getElementById('viewLastScanBtn');
+  const openMdFileBtn = document.getElementById('openMdFileBtn');
+  const mdFileInput = document.getElementById('mdFileInput');
 
   if (optionsLink) {
     optionsLink.addEventListener('click', (e) => {
@@ -24,6 +30,57 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   let currentRawResult = '';
+
+  function displayMarkdown(title, mdText) {
+    if (!mdText) return;
+    currentRawResult = mdText;
+    resultTitle.textContent = title;
+    resultContainer.innerHTML = marked.parse(mdText);
+    resultContainer.classList.remove('hidden');
+    resultHeader.classList.remove('hidden');
+    errorContainer.classList.add('hidden');
+  }
+
+  if (closeResultBtn) {
+    closeResultBtn.addEventListener('click', () => {
+      resultContainer.classList.add('hidden');
+      resultHeader.classList.add('hidden');
+    });
+  }
+
+  async function checkLatestMarkdown() {
+    const res = await chrome.storage.local.get(['latestBulkMarkdown']);
+    if (res.latestBulkMarkdown && viewLastScanBtn) {
+      viewLastScanBtn.classList.remove('hidden');
+    }
+  }
+  checkLatestMarkdown();
+
+  if (viewLastScanBtn) {
+    viewLastScanBtn.addEventListener('click', async () => {
+      const res = await chrome.storage.local.get(['latestBulkMarkdown', 'latestScanDate']);
+      if (res.latestBulkMarkdown) {
+        displayMarkdown(`Bảng Xếp Hạng Job (${res.latestScanDate || 'Gần nhất'})`, res.latestBulkMarkdown);
+      }
+    });
+  }
+
+  if (openMdFileBtn && mdFileInput) {
+    openMdFileBtn.addEventListener('click', () => {
+      mdFileInput.value = '';
+      mdFileInput.click();
+    });
+
+    mdFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        displayMarkdown(`File: ${file.name}`, evt.target.result);
+      };
+      reader.readAsText(file);
+    });
+  }
 
   // Load API Key và Model từ localStorage (nếu có)
   const savedApiKey = localStorage.getItem('geminiApiKey');
@@ -129,10 +186,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const analysisResult = await analyzeWithGemini(apiKey, jobDescription, currentCV, selectedModel);
 
-      currentRawResult = analysisResult;
-      resultContainer.innerHTML = marked.parse(analysisResult);
-      resultContainer.classList.remove('hidden');
-      copyBtn.classList.remove('hidden');
+      displayMarkdown('Kết quả phân tích JD', analysisResult);
       
     } catch (error) {
       errorContainer.textContent = 'Lỗi: ' + error.message;
@@ -153,7 +207,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const bulkTime = document.getElementById('bulkTime');
   const bulkMinScore = document.getElementById('bulkMinScore');
   const bulkLimit = document.getElementById('bulkLimit');
-  const bulkFormat = document.getElementById('bulkFormat');
   const bulkCancelBtn = document.getElementById('bulkCancelBtn');
   const bulkProgressContainer = document.getElementById('bulk-progress-container');
   const bulkProgressText = document.getElementById('bulk-progress-text');
@@ -163,8 +216,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const bulkSettings = [
     { el: bulkWorkplace, key: 'bulkWorkplace' },
     { el: bulkExperience, key: 'bulkExperience' },
-    { el: bulkMinScore, key: 'bulkMinScore' },
-    { el: bulkFormat, key: 'bulkFormat' }
+    { el: bulkMinScore, key: 'bulkMinScore' }
   ];
 
   bulkSettings.forEach(({ el, key }) => {
@@ -187,10 +239,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       bulkProgressFill.style.background = '#10b981';
     } else {
       bulkScanBtn.disabled = false;
-      bulkBtnText.textContent = 'Quét & Xuất File';
+      bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất Markdown';
       bulkCancelBtn.classList.add('hidden');
       bulkProgressText.style.color = state.isError ? '#ef4444' : '#10b981';
       bulkProgressFill.style.background = state.isError ? '#ef4444' : '#10b981';
+      if (!state.isError && viewLastScanBtn) {
+        viewLastScanBtn.classList.remove('hidden');
+      }
     }
   }
 
@@ -244,7 +299,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       const workplaceType = bulkWorkplace ? bulkWorkplace.value : '';
       const experienceLevel = bulkExperience ? bulkExperience.value : '';
       const minScore = bulkMinScore ? (parseInt(bulkMinScore.value) || 0) : 0;
-      const exportFormat = bulkFormat ? bulkFormat.value : 'md';
 
       chrome.runtime.sendMessage({
         type: 'START_BULK_SCAN',
@@ -258,8 +312,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           timeFilter,
           workplaceType,
           experienceLevel,
-          minScore,
-          exportFormat
+          minScore
         }
       });
       
@@ -268,7 +321,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       bulkProgressText.style.color = '#ef4444';
       bulkProgressFill.style.background = '#ef4444';
       bulkScanBtn.disabled = false;
-      bulkBtnText.textContent = 'Quét & Xuất File';
+      bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất Markdown';
       bulkCancelBtn.classList.add('hidden');
     }
   });

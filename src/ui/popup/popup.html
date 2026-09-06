@@ -131,16 +131,21 @@
       </div>
 
       <div class="flex-row" style="margin-bottom: 8px;">
-        <select id="bulkFormat" style="width: 125px;">
-          <option value="md" selected>File: Markdown</option>
-          <option value="csv">File: CSV (Excel)</option>
-          <option value="both">File: Cả hai</option>
-        </select>
         <button id="bulkScanBtn" class="btn-success" style="flex: 1; margin: 0;">
-          <span id="bulkBtnText">Quét & Xuất File</span>
+          <span id="bulkBtnText">Quét Hàng Loạt & Xuất Markdown</span>
         </button>
         <button id="bulkCancelBtn" class="btn-error hidden" style="flex: 0 0 auto; margin: 0; padding: 0 16px; margin-left: 8px; background-color: #ef4444;">
           Hủy
+        </button>
+      </div>
+
+      <div class="flex-row" style="margin-top: 8px; gap: 8px;">
+        <button id="viewLastScanBtn" class="btn-secondary flex-1 hidden" style="font-size: 11px; padding: 6px 8px;">
+          📄 Xem kết quả quét gần nhất
+        </button>
+        <input type="file" id="mdFileInput" accept=".md,.markdown,.txt" class="hidden" />
+        <button id="openMdFileBtn" class="btn-secondary flex-1" style="font-size: 11px; padding: 6px 8px;">
+          📂 Đọc file .md từ máy
         </button>
       </div>
 
@@ -153,18 +158,29 @@
     </div>
 
     <div
-      class="flex-row"
-      style="justify-content: space-between; margin-top: 12px"
+      id="result-header"
+      class="flex-row hidden"
+      style="justify-content: space-between; align-items: center; margin-top: 12px"
     >
-      <div id="error-container" class="text-error hidden"></div>
-      <button
-        id="copyBtn"
-        class="btn-success hidden w-auto"
-        style="padding: 4px 12px; font-size: 12px"
-      >
-        Copy Kết Quả
-      </button>
+      <span id="result-title" style="font-weight: 600; font-size: 12px; color: #4f46e5;">Kết quả phân tích:</span>
+      <div class="flex-row" style="margin: 0; gap: 6px;">
+        <button
+          id="copyBtn"
+          class="btn-secondary w-auto"
+          style="padding: 4px 8px; font-size: 11px"
+        >
+          Copy
+        </button>
+        <button
+          id="closeResultBtn"
+          class="btn-secondary w-auto"
+          style="padding: 4px 8px; font-size: 11px"
+        >
+          Đóng
+        </button>
+      </div>
     </div>
+    <div id="error-container" class="text-error hidden"></div>
 
     <div id="result-container" class="hidden"></div>
 

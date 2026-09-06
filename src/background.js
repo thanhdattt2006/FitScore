@@ -20,7 +20,7 @@ async function runBulkScan(payload) {
   currentAbortController = new AbortController();
   const signal = currentAbortController.signal;
 
-  const { apiKey, keywords, location, currentCV, selectedModel, limit, timeFilter, workplaceType, experienceLevel, minScore = 0, exportFormat = 'md' } = payload;
+  const { apiKey, keywords, location, currentCV, selectedModel, limit, timeFilter, workplaceType, experienceLevel, minScore = 0 } = payload;
   
   await updateState({ status: 'running', message: 'Đang lấy danh sách Job...', progress: 0, isFinished: false, isError: false });
 
@@ -108,35 +108,19 @@ async function runBulkScan(payload) {
       mdContent += `| **${j.score}%** ${scoreTag} | ${j.title} | ${j.company} | ${j.reason} | ${missing} | [Apply Here](${j.link}) |\n`;
     });
 
-    // 2. Xuất file theo định dạng người dùng chọn (md / csv / both)
-    if (exportFormat === 'md' || exportFormat === 'both') {
-      const mdBase64 = btoa(unescape(encodeURIComponent(mdContent)));
-      chrome.downloads.download({ url: `data:text/markdown;base64,${mdBase64}`, filename: 'ranked_jobs.md', saveAs: true });
-    }
+    // 2. Lưu kết quả Markdown vào storage để đọc trực tiếp trong extension và tải file .md
+    await chrome.storage.local.set({ 
+      latestBulkMarkdown: mdContent, 
+      latestScanDate: new Date().toLocaleString() 
+    });
 
-    if (exportFormat === 'csv' || exportFormat === 'both') {
-      const csvHeaders = ['"Điểm Match"', '"Vị Trí"', '"Công Ty"', '"Đánh Giá Khách Quan"', '"Kỹ Năng Đã Khớp"', '"Kỹ Năng Còn Thiếu"', '"Link Ứng Tuyển"'];
-      const escapeCsv = (str) => `"${(str || '').toString().replace(/"/g, '""')}"`;
-      const csvRows = finalResults.map(j => [
-        escapeCsv(`${j.score}%`),
-        escapeCsv(j.title),
-        escapeCsv(j.company),
-        escapeCsv(j.reason),
-        escapeCsv(j.matchedSkills.join(', ')),
-        escapeCsv(j.missingSkills.join(', ')),
-        escapeCsv(j.link)
-      ].join(','));
-      
-      const csvContent = '\uFEFF' + [csvHeaders.join(','), ...csvRows].join('\r\n');
-      const csvBase64 = btoa(unescape(encodeURIComponent(csvContent)));
-      chrome.downloads.download({ url: `data:text/csv;charset=utf-8;base64,${csvBase64}`, filename: 'ranked_jobs.csv', saveAs: true });
-    }
+    const mdBase64 = btoa(unescape(encodeURIComponent(mdContent)));
+    chrome.downloads.download({ url: `data:text/markdown;base64,${mdBase64}`, filename: 'ranked_jobs.md', saveAs: true });
 
-    const downloadMsg = exportFormat === 'both' ? 'file Markdown & CSV' : exportFormat === 'csv' ? 'file CSV' : 'file Markdown';
     if (isCancelled) {
-      await updateState({ status: 'success', message: `Đã hủy! Đã tải ${downloadMsg} (${finalResults.length} jobs).`, progress: 100, isFinished: true, isError: false });
+      await updateState({ status: 'success', message: `Đã hủy! Đã lưu & tải file ranked_jobs.md (${finalResults.length} jobs).`, progress: 100, isFinished: true, isError: false });
     } else {
-      await updateState({ status: 'success', message: `Hoàn tất! Đã tải ${downloadMsg} (${finalResults.length} jobs).`, progress: 100, isFinished: true, isError: false });
+      await updateState({ status: 'success', message: `Hoàn tất! Đã lưu & tải file ranked_jobs.md (${finalResults.length} jobs).`, progress: 100, isFinished: true, isError: false });
     }
   } catch (error) {
     if (error.name === 'AbortError' || isCancelled) {
