@@ -148,13 +148,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   const bulkKeyword = document.getElementById('bulkKeyword');
   const bulkLocation = document.getElementById('bulkLocation');
   const bulkBtnText = document.getElementById('bulkBtnText');
-  
+  const bulkWorkplace = document.getElementById('bulkWorkplace');
   const bulkTime = document.getElementById('bulkTime');
   const bulkLimit = document.getElementById('bulkLimit');
   const bulkCancelBtn = document.getElementById('bulkCancelBtn');
   const bulkProgressContainer = document.getElementById('bulk-progress-container');
   const bulkProgressText = document.getElementById('bulk-progress-text');
   const bulkProgressFill = document.getElementById('bulk-progress-fill');
+
+  const savedWorkplace = localStorage.getItem('bulkWorkplace');
+  if (savedWorkplace && bulkWorkplace) bulkWorkplace.value = savedWorkplace;
+  if (bulkWorkplace) {
+    bulkWorkplace.addEventListener('change', (e) => {
+      localStorage.setItem('bulkWorkplace', e.target.value);
+    });
+  }
 
   function updateProgressUI(state) {
     bulkProgressContainer.classList.remove('hidden');
@@ -223,6 +231,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const selectedModel = modelSelect.value;
       const limit = parseInt(bulkLimit.value) || 10;
       const timeFilter = bulkTime.value;
+      const workplaceType = bulkWorkplace ? bulkWorkplace.value : '';
 
       chrome.runtime.sendMessage({
         type: 'START_BULK_SCAN',
@@ -233,7 +242,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           currentCV,
           selectedModel,
           limit,
-          timeFilter
+          timeFilter,
+          workplaceType
         }
       });
       

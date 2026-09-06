@@ -94,16 +94,22 @@
       </div>
 
       <div class="flex-row" style="margin-bottom: 12px;">
+        <select id="bulkWorkplace" class="flex-1">
+          <option value="">Hình thức: Mọi nơi</option>
+          <option value="2">Remote (Từ xa)</option>
+          <option value="1">On-site (Tại cty)</option>
+          <option value="3">Hybrid (Kết hợp)</option>
+        </select>
         <select id="bulkTime" class="flex-1">
-          <option value="">Đăng mọi lúc</option>
+          <option value="">Thời gian: Mọi lúc</option>
           <option value="r86400">24 giờ qua</option>
           <option value="r604800">1 tuần qua</option>
           <option value="r2592000">1 tháng qua</option>
         </select>
-        <select id="bulkLimit" class="flex-1">
-          <option value="5">Quét 5 Jobs</option>
-          <option value="10" selected>Quét 10 Jobs</option>
-          <option value="20">Quét 20 Jobs</option>
+        <select id="bulkLimit" style="width: 95px;">
+          <option value="5">5 Jobs</option>
+          <option value="10" selected>10 Jobs</option>
+          <option value="20">20 Jobs</option>
         </select>
       </div>
 

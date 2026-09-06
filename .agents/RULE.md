@@ -3,6 +3,7 @@
 We follow the **Conventional Commits** specification strictly. All commits must be written in **professional English**.
 
 ## Format
+
 ```
 <type>[optional scope]: <description>
 
@@ -10,6 +11,7 @@ We follow the **Conventional Commits** specification strictly. All commits must 
 ```
 
 ## Allowed Types
+
 - **feat**: A new feature
 - **fix**: A bug fix
 - **docs**: Documentation only changes (like this file)
@@ -20,12 +22,15 @@ We follow the **Conventional Commits** specification strictly. All commits must 
 - **chore**: Changes to the build process or auxiliary tools and libraries (e.g. project setup)
 
 ## Guidelines
+
 1. The description must be in lowercase, written in the imperative mood (e.g., "add feature", not "added feature" or "adds feature").
 2. No period at the end of the subject line.
 3. Keep the subject line concise (under 50 characters if possible).
-4. Use the body section if you need to explain *why* a change was made and *how* it differs from the previous implementation.
+4. Use the body section if you need to explain _why_ a change was made and _how_ it differs from the previous implementation.
 
 **Example**:
 `refactor(ui): extract popup logic into modular components to adhere to SOLID`
 `style: remove heavy SVG icons and transition to plain text for optimization`
 `feat: integrate Gemini API for AI-based JD analysis`
+
+## Sau khi hoàn thành 1 task đc giao hãy add và commit bằng tiếng Anh chuyên nghiệp, nếu task sau vẫn nằm trong scope thì hãy commit no-edit

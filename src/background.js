@@ -20,12 +20,12 @@ async function runBulkScan(payload) {
   currentAbortController = new AbortController();
   const signal = currentAbortController.signal;
 
-  const { apiKey, keywords, location, currentCV, selectedModel, limit, timeFilter } = payload;
+  const { apiKey, keywords, location, currentCV, selectedModel, limit, timeFilter, workplaceType } = payload;
   
   await updateState({ status: 'running', message: 'Đang lấy danh sách Job...', progress: 0, isFinished: false, isError: false });
 
   try {
-    const jobs = await searchLinkedInJobs(keywords, location, limit, timeFilter, signal);
+    const jobs = await searchLinkedInJobs(keywords, location, limit, timeFilter, workplaceType, signal);
     if (jobs.length === 0) {
       throw new Error('Không tìm thấy job nào!');
     }
@@ -73,7 +73,10 @@ async function runBulkScan(payload) {
 
     rankedResults.sort((a, b) => b.score - a.score);
 
-    let mdContent = `# Bảng Xếp Hạng Job Tương Thích (Target: ${location})\n\n`;
+    const workplaceLabels = { '1': 'On-site', '2': 'Remote', '3': 'Hybrid' };
+    const workplaceText = workplaceLabels[workplaceType] ? ` | Hình thức: ${workplaceLabels[workplaceType]}` : '';
+
+    let mdContent = `# Bảng Xếp Hạng Job Tương Thích (Target: ${location}${workplaceText})\n\n`;
     mdContent += `*Cập nhật: ${new Date().toLocaleString()}*\n\n`;
     
     if (isCancelled) {

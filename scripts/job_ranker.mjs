@@ -27,8 +27,11 @@ Võ Cao Thành Đạt - Backend Developer
 `;
 
 // Lấy danh sách jobs từ endpoint công khai của LinkedIn
-async function searchLinkedInJobs(keywords, location, limit = 10) {
-  const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(keywords)}&location=${encodeURIComponent(location)}&start=0`;
+async function searchLinkedInJobs(keywords, location, limit = 10, workplaceType = '') {
+  let url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(keywords)}&location=${encodeURIComponent(location)}&start=0`;
+  if (workplaceType) {
+    url += `&f_WT=${encodeURIComponent(workplaceType)}`;
+  }
   
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36' }
@@ -132,12 +135,13 @@ function saveCache(cache) {
 
 // 4. Main Flow
 async function main() {
-  const KEYWORDS = "Junior Java Developer Remote";
+  const KEYWORDS = "Junior Java Developer";
   const LOCATION = "Australia"; // Hoặc "Hong Kong", "Singapore", "Worldwide"
+  const WORKPLACE = "2"; // 1: On-site, 2: Remote, 3: Hybrid, "": All
   const LIMIT = 5; // Quét 5 jobs
 
-  console.log(`[1/4] Đang quét danh sách job: "${KEYWORDS}" tại "${LOCATION}"...`);
-  const jobs = await searchLinkedInJobs(KEYWORDS, LOCATION, LIMIT);
+  console.log(`[1/4] Đang quét danh sách job: "${KEYWORDS}" tại "${LOCATION}" (Workplace: ${WORKPLACE || 'All'})...`);
+  const jobs = await searchLinkedInJobs(KEYWORDS, LOCATION, LIMIT, WORKPLACE);
   console.log(`-> Tìm thấy ${jobs.length} jobs.`);
 
   const rankedResults = [];
