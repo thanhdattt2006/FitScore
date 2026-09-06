@@ -149,20 +149,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   const bulkLocation = document.getElementById('bulkLocation');
   const bulkBtnText = document.getElementById('bulkBtnText');
   const bulkWorkplace = document.getElementById('bulkWorkplace');
+  const bulkExperience = document.getElementById('bulkExperience');
   const bulkTime = document.getElementById('bulkTime');
+  const bulkMinScore = document.getElementById('bulkMinScore');
   const bulkLimit = document.getElementById('bulkLimit');
+  const bulkFormat = document.getElementById('bulkFormat');
   const bulkCancelBtn = document.getElementById('bulkCancelBtn');
   const bulkProgressContainer = document.getElementById('bulk-progress-container');
   const bulkProgressText = document.getElementById('bulk-progress-text');
   const bulkProgressFill = document.getElementById('bulk-progress-fill');
 
-  const savedWorkplace = localStorage.getItem('bulkWorkplace');
-  if (savedWorkplace && bulkWorkplace) bulkWorkplace.value = savedWorkplace;
-  if (bulkWorkplace) {
-    bulkWorkplace.addEventListener('change', (e) => {
-      localStorage.setItem('bulkWorkplace', e.target.value);
-    });
-  }
+  // Load and persist bulk settings
+  const bulkSettings = [
+    { el: bulkWorkplace, key: 'bulkWorkplace' },
+    { el: bulkExperience, key: 'bulkExperience' },
+    { el: bulkMinScore, key: 'bulkMinScore' },
+    { el: bulkFormat, key: 'bulkFormat' }
+  ];
+
+  bulkSettings.forEach(({ el, key }) => {
+    if (!el) return;
+    const saved = localStorage.getItem(key);
+    if (saved) el.value = saved;
+    el.addEventListener('change', (e) => localStorage.setItem(key, e.target.value));
+  });
 
   function updateProgressUI(state) {
     bulkProgressContainer.classList.remove('hidden');
@@ -177,7 +187,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       bulkProgressFill.style.background = '#10b981';
     } else {
       bulkScanBtn.disabled = false;
-      bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất File';
+      bulkBtnText.textContent = 'Quét & Xuất File';
       bulkCancelBtn.classList.add('hidden');
       bulkProgressText.style.color = state.isError ? '#ef4444' : '#10b981';
       bulkProgressFill.style.background = state.isError ? '#ef4444' : '#10b981';
@@ -232,6 +242,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const limit = parseInt(bulkLimit.value) || 10;
       const timeFilter = bulkTime.value;
       const workplaceType = bulkWorkplace ? bulkWorkplace.value : '';
+      const experienceLevel = bulkExperience ? bulkExperience.value : '';
+      const minScore = bulkMinScore ? (parseInt(bulkMinScore.value) || 0) : 0;
+      const exportFormat = bulkFormat ? bulkFormat.value : 'md';
 
       chrome.runtime.sendMessage({
         type: 'START_BULK_SCAN',
@@ -243,7 +256,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           selectedModel,
           limit,
           timeFilter,
-          workplaceType
+          workplaceType,
+          experienceLevel,
+          minScore,
+          exportFormat
         }
       });
       
@@ -252,7 +268,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       bulkProgressText.style.color = '#ef4444';
       bulkProgressFill.style.background = '#ef4444';
       bulkScanBtn.disabled = false;
-      bulkBtnText.textContent = 'Quét Hàng Loạt & Xuất File';
+      bulkBtnText.textContent = 'Quét & Xuất File';
       bulkCancelBtn.classList.add('hidden');
     }
   });

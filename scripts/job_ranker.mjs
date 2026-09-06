@@ -76,7 +76,11 @@ async function getJobDetail(job) {
 // Gọi Gemini chấm điểm Match Score với JSON Schema
 async function evaluateJob(job, jdText) {
   const prompt = `
-  Analyze candidate fit for this job.
+  You are a strict, brutally honest, and objective Technical Recruiter.
+  Evaluate the candidate's CV against this job posting with ZERO flattery and realistic expectations.
+  Deduct points heavily if core required skills, technologies, frameworks, or experience levels are missing.
+  A score of 80%+ is strictly reserved for candidates who fulfill all core requirements.
+  If key tech stack components or required experience are absent, the score MUST be below 50%.
   
   [JD]:
   Title: ${job.title} at ${job.company}
@@ -97,15 +101,20 @@ async function evaluateJob(job, jdText) {
           responseSchema: {
             type: "OBJECT",
             properties: {
-              score: { type: "INTEGER", description: "Match score from 0 to 100" },
-              reason: { type: "STRING", description: "Short summary why in Vietnamese under 30 words" },
-              key_skills: { 
+              score: { type: "INTEGER", description: "Strict, objective match score from 0 to 100 without score inflation." },
+              reason: { type: "STRING", description: "Brutally honest, concise summary in Vietnamese under 30 words explaining why (mention missing skills if score is low)." },
+              matched_skills: { 
                 type: "ARRAY", 
                 items: { type: "STRING" },
-                description: "Key skills required by the job"
+                description: "Key skills from JD that the candidate actually possesses"
+              },
+              missing_skills: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "Critical skills or experience required by JD that are absent in CV"
               }
             },
-            required: ["score", "reason", "key_skills"]
+            required: ["score", "reason", "matched_skills", "missing_skills"]
           }
         }
       })
@@ -119,7 +128,7 @@ async function evaluateJob(job, jdText) {
     return JSON.parse(text);
   } catch (err) {
     console.error("Lỗi phân tích Gemini:", err.message);
-    return { score: 0, reason: "Lỗi phân tích", key_skills: [] };
+    return { score: 0, reason: "Lỗi phân tích", matched_skills: [], missing_skills: [] };
   }
 }
 
@@ -163,7 +172,8 @@ async function main() {
     const resultToSave = {
       score: evalResult.score,
       reason: evalResult.reason,
-      keySkills: evalResult.key_skills
+      matchedSkills: evalResult.matched_skills || evalResult.key_skills || [],
+      missingSkills: evalResult.missing_skills || []
     };
 
     rankedResults.push({ ...job, ...resultToSave });
@@ -183,12 +193,13 @@ async function main() {
   // Xuất file Markdown
   let mdContent = `# 🚀 Bảng Xếp Hạng Job Tương Thích (Target: ${LOCATION})\n\n`;
   mdContent += `*Cập nhật: ${new Date().toLocaleString()}*\n\n`;
-  mdContent += `| Điểm Match | Vị Trí | Công Ty | Đánh Giá Nhanh | Link Ứng Tuyển |\n`;
-  mdContent += `| :---: | :--- | :--- | :--- | :--- |\n`;
+  mdContent += `| Điểm Match | Vị Trí | Công Ty | Đánh Giá Khách Quan | Kỹ Năng Còn Thiếu | Link Ứng Tuyển |\n`;
+  mdContent += `| :---: | :--- | :--- | :--- | :--- | :--- |\n`;
 
   rankedResults.forEach(j => {
     const scoreColor = j.score >= 80 ? '🔥' : j.score >= 60 ? '👍' : '❌';
-    mdContent += `| **${j.score}%** ${scoreColor} | ${j.title} | ${j.company} | ${j.reason} | [Apply Here](${j.link}) |\n`;
+    const missing = j.missingSkills && j.missingSkills.length ? j.missingSkills.join(', ') : 'Không đáng kể';
+    mdContent += `| **${j.score}%** ${scoreColor} | ${j.title} | ${j.company} | ${j.reason} | ${missing} | [Apply Here](${j.link}) |\n`;
   });
 
   fs.writeFileSync('ranked_jobs.md', mdContent);

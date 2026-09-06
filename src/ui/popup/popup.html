@@ -93,20 +93,37 @@
         />
       </div>
 
-      <div class="flex-row" style="margin-bottom: 12px;">
+      <div class="flex-row" style="margin-bottom: 8px;">
         <select id="bulkWorkplace" class="flex-1">
           <option value="">Hình thức: Mọi nơi</option>
           <option value="2">Remote (Từ xa)</option>
           <option value="1">On-site (Tại cty)</option>
           <option value="3">Hybrid (Kết hợp)</option>
         </select>
+        <select id="bulkExperience" class="flex-1">
+          <option value="">Cấp bậc: Tất cả</option>
+          <option value="1">Intern (Thực tập)</option>
+          <option value="2">Entry (Mới đi làm)</option>
+          <option value="3">Associate (1-3 năm)</option>
+          <option value="4">Mid-Senior</option>
+        </select>
+      </div>
+
+      <div class="flex-row" style="margin-bottom: 8px;">
         <select id="bulkTime" class="flex-1">
-          <option value="">Thời gian: Mọi lúc</option>
+          <option value="">Mọi lúc</option>
           <option value="r86400">24 giờ qua</option>
           <option value="r604800">1 tuần qua</option>
           <option value="r2592000">1 tháng qua</option>
         </select>
-        <select id="bulkLimit" style="width: 95px;">
+        <select id="bulkMinScore" class="flex-1">
+          <option value="0">Điểm: Mọi mức</option>
+          <option value="50">Điểm ≥ 50%</option>
+          <option value="60">Điểm ≥ 60%</option>
+          <option value="70">Điểm ≥ 70%</option>
+          <option value="80">Điểm ≥ 80%</option>
+        </select>
+        <select id="bulkLimit" style="width: 85px;">
           <option value="5">5 Jobs</option>
           <option value="10" selected>10 Jobs</option>
           <option value="20">20 Jobs</option>
@@ -114,8 +131,13 @@
       </div>
 
       <div class="flex-row" style="margin-bottom: 8px;">
+        <select id="bulkFormat" style="width: 125px;">
+          <option value="md" selected>File: Markdown</option>
+          <option value="csv">File: CSV (Excel)</option>
+          <option value="both">File: Cả hai</option>
+        </select>
         <button id="bulkScanBtn" class="btn-success" style="flex: 1; margin: 0;">
-          <span id="bulkBtnText">Quét Hàng Loạt & Xuất File</span>
+          <span id="bulkBtnText">Quét & Xuất File</span>
         </button>
         <button id="bulkCancelBtn" class="btn-error hidden" style="flex: 0 0 auto; margin: 0; padding: 0 16px; margin-left: 8px; background-color: #ef4444;">
           Hủy

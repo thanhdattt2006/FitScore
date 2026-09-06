@@ -3,7 +3,7 @@
  * Xử lý cào dữ liệu từ LinkedIn guest endpoints
  */
 
-export async function searchLinkedInJobs(keywords, location, limit = 5, timeFilter = '', workplaceType = '', signal = null) {
+export async function searchLinkedInJobs(keywords, location, limit = 5, timeFilter = '', workplaceType = '', experienceLevel = '', signal = null) {
   let url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(keywords)}&location=${encodeURIComponent(location)}&start=0`;
   
   if (timeFilter) {
@@ -12,6 +12,10 @@ export async function searchLinkedInJobs(keywords, location, limit = 5, timeFilt
 
   if (workplaceType) {
     url += `&f_WT=${encodeURIComponent(workplaceType)}`;
+  }
+
+  if (experienceLevel) {
+    url += `&f_E=${encodeURIComponent(experienceLevel)}`;
   }
   
   const res = await fetch(url, { signal });

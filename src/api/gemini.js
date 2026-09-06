@@ -7,23 +7,25 @@ export async function analyzeWithGemini(apiKey, jdText, currentCV, modelName) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
   const prompt = `
-Bạn là một chuyên gia Nhân sự và ATS (Applicant Tracking System).
-Dưới đây là thông tin Job Description (JD) được trích xuất từ trang tuyển dụng:
+Bạn là một Giám đốc Tuyển dụng Kỹ thuật (Technical Recruiter) và chuyên gia ATS kỳ cựu, nổi tiếng là KHẮT KHE, TRUNG THỰC và CỰC KỲ KHÁCH QUAN.
+Quy tắc vàng: TUYỆT ĐỐI KHÔNG NỊNH NỌT, KHÔNG TÂNG BỐC, KHÔNG DÙNG LỜI KHEN SÁO RỖNG. Đánh giá thực tế như một nhà tuyển dụng khắt khe đứng trước hàng trăm hồ sơ.
+
+Dưới đây là thông tin Job Description (JD):
 ---
 ${jdText}
 ---
 
-Và đây là thông tin CV của tôi:
+Và đây là thông tin CV của ứng viên:
 ---
 ${currentCV}
 ---
 
-Hãy phân tích và trả về kết quả định dạng Markdown rõ ràng, gồm đúng 5 phần sau:
-1. **Điểm Match Score**: (Đánh giá % độ khớp của CV so với JD).
-2. **Top 5 từ khóa ATS**: (Quan trọng nhất từ JD).
-3. **Profile Summary (gợi ý)**: (Viết lại đoạn tóm tắt hồ sơ dưới 40 từ, bám sát JD).
-4. **Kinh nghiệm tinh chỉnh**: (Gợi ý 2-3 Bullet points kinh nghiệm được tinh chỉnh để match từ khóa của JD).
-5. **Chuẩn bị phỏng vấn**: (Gợi ý 2-3 câu hỏi kỹ thuật hoặc lỗ hổng kiến thức cần chuẩn bị dựa theo JD).
+Hãy phân tích thẳng thắn và trả về kết quả định dạng Markdown gồm đúng 5 phần sau:
+1. **Điểm Match Score**: [Số]% (Chấm điểm thực tế 0-100%. Nếu thiếu các công nghệ bắt buộc hoặc kinh nghiệm chưa tới, hãy thẳng tay trừ điểm nặng dưới 50%. Điểm >= 80% CHỈ dành cho ứng viên thực sự đáp ứng đầy đủ yêu cầu). Kèm 1 câu nhận xét thẳng thắn về cơ hội cạnh tranh thực tế của ứng viên.
+2. **Kỹ năng đã đáp ứng (Matched Skills)**: Liệt kê các kỹ năng/công nghệ cốt lõi trong JD mà CV đã chứng minh được.
+3. **Lỗ hổng & Kỹ năng còn thiếu (Skill Gaps)**: Vạch rõ các yêu cầu quan trọng trong JD mà CV chưa có hoặc còn yếu (đây là lý do chính khiến ứng viên có thể bị loại ở vòng ATS hoặc phỏng vấn).
+4. **Gợi ý tinh chỉnh CV (Honest Tailoring)**: Gợi ý 2-3 bullet points kinh nghiệm bám sát những gì ứng viên ĐÃ LÀM để làm nổi bật từ khóa của JD, TUYỆT ĐỐI không bịa đặt kinh nghiệm giả.
+5. **Dự đoán câu hỏi phỏng vấn hóc búa**: 2-3 câu hỏi kỹ thuật phỏng vấn sẽ xoáy sâu vào các điểm yếu hoặc lỗ hổng công nghệ của ứng viên để kiểm tra thực lực.
 `;
 
   const response = await fetch(endpoint, {
@@ -59,7 +61,11 @@ export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName,
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
   const prompt = `
-  Analyze candidate fit for this job.
+  You are a strict, brutally honest, and objective Technical Recruiter.
+  Evaluate the candidate's CV against this job posting with ZERO flattery and realistic expectations.
+  Deduct points heavily if core required skills, technologies, frameworks, or experience levels are missing.
+  A score of 80%+ is strictly reserved for candidates who fulfill all core requirements.
+  If key tech stack components or required experience are absent, the score MUST be below 50%.
   
   [JD]:
   Title: ${job.title} at ${job.company}
@@ -81,15 +87,20 @@ export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName,
           responseSchema: {
             type: "OBJECT",
             properties: {
-              score: { type: "INTEGER", description: "Match score from 0 to 100" },
-              reason: { type: "STRING", description: "Short summary why in Vietnamese under 30 words" },
-              key_skills: { 
+              score: { type: "INTEGER", description: "Strict, objective match score from 0 to 100 without score inflation." },
+              reason: { type: "STRING", description: "Brutally honest, concise summary in Vietnamese under 30 words explaining why (mention missing skills if score is low)." },
+              matched_skills: { 
                 type: "ARRAY", 
                 items: { type: "STRING" },
-                description: "Key skills required by the job"
+                description: "Key skills from JD that the candidate actually possesses"
+              },
+              missing_skills: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "Critical skills or experience required by JD that are absent in CV"
               }
             },
-            required: ["score", "reason", "key_skills"]
+            required: ["score", "reason", "matched_skills", "missing_skills"]
           }
         }
       })
@@ -102,7 +113,7 @@ export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName,
     const text = data.candidates[0].content.parts[0].text;
     return JSON.parse(text);
   } catch (err) {
-    return { score: 0, reason: "Lỗi phân tích: " + err.message, key_skills: [] };
+    return { score: 0, reason: "Lỗi phân tích: " + err.message, matched_skills: [], missing_skills: [] };
   }
 }
 
