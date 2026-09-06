@@ -10,8 +10,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const viewerEmptyState = document.getElementById('viewerEmptyState');
   const openFileBtn = document.getElementById('openFileBtn');
   const viewerFileInput = document.getElementById('viewerFileInput');
-  const copyMdBtn = document.getElementById('copyMdBtn');
-  const downloadMdBtn = document.getElementById('downloadMdBtn');
 
   function renderMarkdown(mdText) {
     if (!mdText || !mdText.trim()) {
@@ -48,33 +46,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderMarkdown(evt.target.result);
       };
       reader.readAsText(file);
-    });
-  }
-
-  // 3. Copy Markdown thô
-  if (copyMdBtn) {
-    copyMdBtn.addEventListener('click', () => {
-      if (!currentMarkdown) return;
-      navigator.clipboard.writeText(currentMarkdown).then(() => {
-        const originalText = copyMdBtn.textContent;
-        copyMdBtn.textContent = '✅ Đã Copy';
-        setTimeout(() => {
-          copyMdBtn.textContent = originalText;
-        }, 2000);
-      });
-    });
-  }
-
-  // 4. Tải file Markdown
-  if (downloadMdBtn) {
-    downloadMdBtn.addEventListener('click', () => {
-      if (!currentMarkdown) return;
-      const base64 = btoa(unescape(encodeURIComponent(currentMarkdown)));
-      chrome.downloads.download({
-        url: `data:text/markdown;base64,${base64}`,
-        filename: 'ranked_jobs.md',
-        saveAs: true
-      });
     });
   }
 });

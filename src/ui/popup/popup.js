@@ -267,8 +267,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     bulkProgressFill.style.background = '#10b981';
 
     try {
-      const keywords = bulkKeyword.value.trim() || "Junior Java Developer";
-      const location = bulkLocation.value.trim() || "Australia";
+      const keywords = bulkKeyword.value.trim() || "Fresher Java Developer";
+      const location = bulkLocation.value.trim() || "Ho Chi Minh";
       
       const storageResult = await chrome.storage.local.get(['userCV']);
       const currentCV = storageResult.userCV || DEFAULT_CV.trim();

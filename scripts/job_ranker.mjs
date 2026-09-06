@@ -144,8 +144,8 @@ function saveCache(cache) {
 
 // 4. Main Flow
 async function main() {
-  const KEYWORDS = "Junior Java Developer";
-  const LOCATION = "Australia"; // Hoặc "Hong Kong", "Singapore", "Worldwide"
+  const KEYWORDS = "Fresher Java Developer";
+  const LOCATION = "Ho Chi Minh"; // Hoặc "Hong Kong", "Singapore", "Worldwide"
   const WORKPLACE = "2"; // 1: On-site, 2: Remote, 3: Hybrid, "": All
   const LIMIT = 5; // Quét 5 jobs
 
