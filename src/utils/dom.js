@@ -1,25 +1,50 @@
 /**
  * DOM Utils
- * Xử lý HTML DOM
+ * Xử lý HTML DOM trên trang tuyển dụng
  */
 
 // Function to run in the context of the webpage to extract active tab JD
 export function extractJobDescription() {
-  // Clone body to avoid mutating actual page
-  const clone = document.body.cloneNode(true);
+  // Ưu tiên các selector chứa nội dung JD cụ thể trên LinkedIn, TopCV, VietnamWorks, ITviec,...
+  const jdSelectors = [
+    '.jobs-description',
+    '#job-details',
+    '.jobs-description__content',
+    '.job-description',
+    '.job-detail',
+    '.job-data',
+    '.job_description',
+    'article',
+    '[data-automation="jobDescription"]',
+    'main'
+  ];
 
-  // Remove unnecessary elements
+  let targetElement = null;
+  for (const selector of jdSelectors) {
+    const el = document.querySelector(selector);
+    if (el && el.innerText && el.innerText.trim().length > 100) {
+      targetElement = el;
+      break;
+    }
+  }
+
+  // Nếu tìm thấy vùng JD đặc thù thì ưu tiên lấy trực tiếp innerText sạch
+  if (targetElement && targetElement.innerText && targetElement.innerText.trim().length > 100) {
+    const cleanText = targetElement.innerText.replace(/\s+/g, ' ').trim();
+    if (cleanText.length > 80) {
+      return cleanText.substring(0, 4000);
+    }
+  }
+
+  // Fallback quét từ body nếu không tìm được selector chuẩn
+  const clone = document.body.cloneNode(true);
   const elementsToRemove = clone.querySelectorAll(
-    'script, style, noscript, nav, footer, header, svg, img, button, input, iframe',
+    'script, style, noscript, nav, footer, header, svg, img, button, input, iframe, [role="navigation"]'
   );
   elementsToRemove.forEach((el) => el.remove());
 
-  // Extract text
-  let text = clone.innerText || clone.textContent;
-
-  // Clean up extra whitespace and empty lines
+  let text = clone.innerText || clone.textContent || '';
   text = text.replace(/\s+/g, ' ').trim();
 
-  // Limit to ~4000 characters to save tokens, usually JD is within this limit
   return text.substring(0, 4000);
 }

@@ -54,6 +54,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     resultContainer.innerHTML = marked.parse(mdText);
     resultContainer.classList.remove('hidden');
     resultHeader.classList.remove('hidden');
+    if (copyBtn) copyBtn.classList.remove('hidden');
     errorContainer.classList.add('hidden');
   }
 
@@ -64,18 +65,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Load API Key và Model từ localStorage (nếu có)
-  const savedApiKey = localStorage.getItem('geminiApiKey');
-  if (savedApiKey) apiKeyInput.value = savedApiKey;
+  // Load API Key và Model từ storage
+  const storageData = await chrome.storage.local.get(['geminiApiKey', 'selectedModel']);
+  const savedApiKey = storageData.geminiApiKey || localStorage.getItem('geminiApiKey');
+  if (savedApiKey) {
+    apiKeyInput.value = savedApiKey;
+    localStorage.setItem('geminiApiKey', savedApiKey);
+  }
   
-  const savedModel = localStorage.getItem('selectedModel');
-  if (savedModel) modelSelect.value = savedModel;
-
-
+  const savedModel = storageData.selectedModel || localStorage.getItem('selectedModel');
+  if (savedModel) {
+    modelSelect.value = savedModel;
+    localStorage.setItem('selectedModel', savedModel);
+  }
 
   // Lưu Model khi thay đổi
   modelSelect.addEventListener('change', (e) => {
     localStorage.setItem('selectedModel', e.target.value);
+    chrome.storage.local.set({ selectedModel: e.target.value });
   });
 
   // Xử lý Test API Key
@@ -108,6 +115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!res.ok) throw new Error('Key không hợp lệ');
       
       localStorage.setItem('geminiApiKey', key);
+      chrome.storage.local.set({ geminiApiKey: key });
       apiSuccess.classList.remove('hidden');
     } catch (err) {
       apiError.textContent = 'API Key sai hoặc hết hạn!';
@@ -142,14 +150,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     localStorage.setItem('geminiApiKey', apiKey);
+    chrome.storage.local.set({ geminiApiKey: apiKey });
     analyzeBtn.disabled = true;
     document.getElementById('btnText').textContent = 'Đang phân tích...';
 
     try {
       let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-      if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
-        throw new Error('Không thể phân tích trên trang hệ thống. Vui lòng mở trang web tuyển dụng (LinkedIn, TopCV,...) để quét JD.');
+      if (!tab || !tab.id || !tab.url || tab.url.startsWith('chrome://') || tab.url.startsWith('edge://') || tab.url.startsWith('chrome-extension://') || tab.url.startsWith('about:') || tab.url.includes('chromewebstore.google.com')) {
+        throw new Error('Không thể phân tích trên trang hệ thống hoặc tiện ích. Vui lòng mở bài đăng tuyển dụng thực tế (LinkedIn, TopCV,...) để quét JD.');
       }
 
       const injectionResults = await chrome.scripting.executeScript({
@@ -255,6 +264,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('api-error').classList.remove('hidden');
       return;
     }
+
+    localStorage.setItem('geminiApiKey', apiKey);
+    chrome.storage.local.set({ geminiApiKey: apiKey });
 
     bulkScanBtn.disabled = true;
     bulkBtnText.textContent = 'Bắt đầu...';

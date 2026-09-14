@@ -46,34 +46,41 @@ Hãy phân tích thẳng thắn và trả về kết quả định dạng Markdo
   });
 
   if (!response.ok) {
-    const errorData = await response.json();
+    const errorData = await response.json().catch(() => ({}));
     throw new Error(
       errorData.error?.message ||
-        'Lỗi kết nối đến Gemini API. Hãy kiểm tra lại API Key.',
+        `Lỗi kết nối đến Gemini API (${response.status}). Hãy kiểm tra lại API Key.`,
     );
   }
 
   const data = await response.json();
-  return data.candidates[0].content.parts[0].text;
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    throw new Error('Gemini không trả về nội dung (có thể bị chặn bởi bộ lọc an toàn hoặc câu trả lời rỗng).');
+  }
+  return text;
 }
 
 export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName, signal = null) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
   const prompt = `
-  You are a strict, brutally honest, and objective Technical Recruiter.
-  Evaluate the candidate's CV against this job posting with ZERO flattery and realistic expectations.
-  Deduct points heavily if core required skills, technologies, frameworks, or experience levels are missing.
-  A score of 80%+ is strictly reserved for candidates who fulfill all core requirements.
-  If key tech stack components or required experience are absent, the score MUST be below 50%.
-  
-  [JD]:
-  Title: ${job.title} at ${job.company}
-  Description: ${jdText}
-  
-  [CV]:
-  ${currentCV}
-  `;
+Bạn là một Giám đốc Tuyển dụng Kỹ thuật (Technical Recruiter) và chuyên gia ATS kỳ cựu, cực kỳ KHẮT KHE, TRUNG THỰC và KHÁCH QUAN.
+Nhiệm vụ của bạn là đánh giá độ phù hợp thực tế giữa CV của ứng viên và tin tuyển dụng (JD).
+Quy tắc vàng:
+1. TUYỆT ĐỐI KHÔNG TÂNG BỐC, KHÔNG LÀM PHỒNG ĐIỂM SỐ.
+2. Nếu thiếu các kỹ năng cốt lõi (core tech stack, framework bắt buộc) hoặc số năm kinh nghiệm yêu cầu, PHẢI THẲNG TAY TRỪ ĐIỂM NẶNG DƯỚI 50%.
+3. Điểm từ 80% trở lên CHỈ DÀNH RIÊNG cho ứng viên đáp ứng đầy đủ gần như toàn bộ yêu cầu trọng yếu của JD.
+4. MỌI NỘI DUNG GIẢI THÍCH, TÊN LỖ HỔNG VÀ LỜI KHUYÊN PHẢI ĐƯỢC VIẾT HOÀN TOÀN BẰNG TIẾNG VIỆT THỰC CHIẾN, RÕ RÀNG VÀ DỄ HIỂU. (Các từ khóa công nghệ như Java, Spring Boot, Docker... giữ nguyên tên chuẩn).
+
+[Mô tả công việc (JD)]:
+Vị trí: ${job.title} tại ${job.company}
+Nội dung chi tiết:
+${jdText}
+
+[Hồ sơ ứng viên (CV)]:
+${currentCV}
+`;
 
   try {
     const res = await fetch(endpoint, {
@@ -87,25 +94,25 @@ export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName,
           responseSchema: {
             type: "OBJECT",
             properties: {
-              score: { type: "INTEGER", description: "Strict, objective match score from 0 to 100 without score inflation." },
-              reason: { type: "STRING", description: "Brutally honest, concise summary in Vietnamese under 30 words explaining why (mention missing skills if score is low)." },
+              score: { type: "INTEGER", description: "Điểm match khách quan từ 0 đến 100, không tâng bốc điểm." },
+              reason: { type: "STRING", description: "Nhận xét thẳng thắn, súc tích bằng tiếng Việt dưới 30 từ giải thích lý do (nêu rõ kỹ năng thiếu nếu điểm thấp)." },
               matched_skills: { 
                 type: "ARRAY", 
                 items: { type: "STRING" },
-                description: "Key skills from JD that the candidate actually possesses"
+                description: "Các kỹ năng hoặc công nghệ then chốt từ JD mà CV thực sự chứng minh được (viết bằng tiếng Việt hoặc giữ nguyên tên công nghệ chuẩn)"
               },
               missing_skills: {
-                type: "ARRAY",
+                type: "ARRAY", 
                 items: { type: "STRING" },
-                description: "Critical skills or experience required by JD that are absent in CV"
+                description: "Các kỹ năng hoặc yêu cầu quan trọng của JD mà CV còn thiếu (mô tả bằng tiếng Việt cụ thể)"
               },
               core_gap: {
                 type: "STRING",
-                description: "The single biggest flaw or missing requirement causing score deduction in Vietnamese under 25 words"
+                description: "Lỗ hổng lớn nhất khiến ứng viên bị trừ điểm nặng, viết bằng tiếng Việt dưới 25 từ"
               },
               action_advice: {
                 type: "STRING",
-                description: "Specific, actionable advice for the candidate to address gaps or prepare in Vietnamese under 25 words"
+                description: "Lời khuyên hành động cụ thể để ứng viên chuẩn bị hoặc bù đắp điểm thiếu, viết bằng tiếng Việt dưới 25 từ"
               }
             },
             required: ["score", "reason", "matched_skills", "missing_skills", "core_gap", "action_advice"]
@@ -115,13 +122,25 @@ export async function evaluateJobBulk(apiKey, job, jdText, currentCV, modelName,
     });
     
     if (!res.ok) {
-        throw new Error(`API Error: ${res.status}`);
+      const errBody = await res.json().catch(() => ({}));
+      throw new Error(`API Error ${res.status}: ${errBody.error?.message || res.statusText}`);
     }
     const data = await res.json();
-    const text = data.candidates[0].content.parts[0].text;
-    return JSON.parse(text);
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) {
+      throw new Error("Không nhận được phản hồi từ AI (bị chặn bởi bộ lọc an toàn hoặc nội dung rỗng).");
+    }
+    const cleanJson = rawText.replace(/^```json\s*|\s*```$/g, '').trim();
+    return JSON.parse(cleanJson);
   } catch (err) {
-    return { score: 0, reason: "Lỗi phân tích: " + err.message, matched_skills: [], missing_skills: [], core_gap: "Lỗi kết nối API", action_advice: "Kiểm tra lại kết nối hoặc API Key" };
+    return { 
+      score: 0, 
+      reason: "Lỗi phân tích: " + err.message, 
+      matched_skills: [], 
+      missing_skills: [], 
+      core_gap: "Lỗi kết nối API hoặc vi phạm bộ lọc", 
+      action_advice: "Kiểm tra lại kết nối mạng hoặc API Key" 
+    };
   }
 }
 
@@ -174,6 +193,9 @@ Cấu trúc JSON bắt buộc:
   }
 
   const data = await response.json();
-  return data.candidates[0].content.parts[0].text;
+  const rawCleanText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!rawCleanText) {
+    throw new Error('Không nhận được nội dung CV đã dọn dẹp.');
+  }
+  return rawCleanText.replace(/^```json\s*|\s*```$/g, '').trim();
 }
-

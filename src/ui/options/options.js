@@ -49,8 +49,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         pdfStatus.textContent = '⏳ Đang dùng AI dọn dẹp và chuẩn hóa định dạng CV...';
         
-        const apiKey = localStorage.getItem('geminiApiKey');
-        const modelName = localStorage.getItem('selectedModel') || 'gemini-3.5-flash';
+        const storageData = await chrome.storage.local.get(['geminiApiKey', 'selectedModel']);
+        const apiKey = storageData.geminiApiKey || localStorage.getItem('geminiApiKey');
+        const modelName = storageData.selectedModel || localStorage.getItem('selectedModel') || 'gemini-2.5-flash';
 
         if (!apiKey) {
             cvInput.value = fullText.trim();
@@ -64,12 +65,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         // Format JSON để hiển thị đẹp trên textarea
         try {
-          const parsed = JSON.parse(cleanedJsonText);
+          const cleanText = cleanedJsonText.replace(/^```json\s*|\s*```$/g, '').trim();
+          const parsed = JSON.parse(cleanText);
           cvInput.value = JSON.stringify(parsed, null, 2);
         } catch (e) {
           // Đề phòng AI trả về lỗi không parse được JSON
           cvInput.value = cleanedJsonText;
-
         }
 
         pdfStatus.textContent = '✅ AI đã chuẩn hóa thành JSON thành công! Bạn có thể xem và chỉnh sửa trước khi Lưu.';
@@ -173,7 +174,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await storage.set('userCV', cvText);
     
     statusMessage.textContent = 'Đã lưu CV thành công!';
-    statusMessage.className = 'success';
+    statusMessage.className = 'alert-success';
     statusMessage.classList.remove('hidden');
 
     setTimeout(() => {

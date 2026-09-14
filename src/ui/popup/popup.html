@@ -16,7 +16,7 @@
       "
     >
       <h2 style="margin: 0">Quick ATS Job Tailor</h2>
-      <div class="flex-row" style="margin: 0; gap: 10px; align-items: center;">
+      <div class="flex-row" style="margin: 0; gap: 10px; align-items: center">
         <a
           href="#"
           id="viewerLink"
@@ -88,9 +88,9 @@
     </div>
 
     <div class="divider">
-      <h3 style="margin-bottom: 12px;">Bulk Scan LinkedIn</h3>
-      
-      <div class="flex-row" style="margin-bottom: 8px;">
+      <h3 style="margin-bottom: 12px">Bulk Scan LinkedIn</h3>
+
+      <div class="flex-row" style="margin-bottom: 8px">
         <input
           type="text"
           id="bulkKeyword"
@@ -107,7 +107,7 @@
         />
       </div>
 
-      <div class="flex-row" style="margin-bottom: 8px;">
+      <div class="flex-row" style="margin-bottom: 8px">
         <select id="bulkWorkplace" class="flex-1">
           <option value="">Hình thức: Mọi nơi</option>
           <option value="2">Remote (Từ xa)</option>
@@ -123,7 +123,7 @@
         </select>
       </div>
 
-      <div class="flex-row" style="margin-bottom: 8px;">
+      <div class="flex-row" style="margin-bottom: 8px">
         <select id="bulkMinScore" class="flex-1">
           <option value="0">Điểm: Mọi mức</option>
           <option value="50">Điểm ≥ 50%</option>
@@ -138,29 +138,65 @@
         </select>
       </div>
 
-      <div class="flex-row" style="margin-bottom: 8px;">
-        <select id="bulkTime" style="width: 105px;">
+      <div class="flex-row" style="margin-bottom: 8px">
+        <select id="bulkTime" style="width: 105px">
           <option value="">Mọi lúc</option>
           <option value="r86400">24 giờ qua</option>
           <option value="r604800">1 tuần qua</option>
           <option value="r2592000">1 tháng qua</option>
         </select>
-        <button id="bulkScanBtn" class="btn-success" style="flex: 1; margin: 0;">
+        <button id="bulkScanBtn" class="btn-success" style="flex: 1; margin: 0">
           <span id="bulkBtnText">Quét Hàng Loạt</span>
         </button>
-        <button id="bulkCancelBtn" class="btn-error hidden" style="flex: 0 0 auto; margin: 0; padding: 0 12px; margin-left: 6px; background-color: #ef4444;">
+        <button
+          id="bulkCancelBtn"
+          class="btn-error hidden"
+          style="
+            flex: 0 0 auto;
+            margin: 0;
+            padding: 0 12px;
+            margin-left: 6px;
+            background-color: #ef4444;
+          "
+        >
           Hủy
         </button>
       </div>
 
-      <button id="openViewerTabBtn" class="btn-secondary" style="width: 100%; font-size: 12px; padding: 7px;">
+      <button
+        id="openViewerTabBtn"
+        class="btn-secondary"
+        style="width: 100%; font-size: 12px; padding: 7px"
+      >
         📄 Mở Báo Cáo MD (Tab mới)
       </button>
 
-      <div id="bulk-progress-container" class="hidden" style="margin-top: 12px;">
-        <div id="bulk-progress-text" class="text-center" style="font-size: 12px; margin-bottom: 4px; color: #4b5563;">Đang chuẩn bị...</div>
-        <div style="width: 100%; height: 6px; background: #e5e7eb; border-radius: 4px; overflow: hidden;">
-          <div id="bulk-progress-fill" style="width: 0%; height: 100%; background: #10b981; transition: width 0.3s ease;"></div>
+      <div id="bulk-progress-container" class="hidden" style="margin-top: 12px">
+        <div
+          id="bulk-progress-text"
+          class="text-center"
+          style="font-size: 12px; margin-bottom: 4px; color: #4b5563"
+        >
+          Đang chuẩn bị...
+        </div>
+        <div
+          style="
+            width: 100%;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+          "
+        >
+          <div
+            id="bulk-progress-fill"
+            style="
+              width: 0%;
+              height: 100%;
+              background: #10b981;
+              transition: width 0.3s ease;
+            "
+          ></div>
         </div>
       </div>
     </div>
@@ -168,10 +204,18 @@
     <div
       id="result-header"
       class="flex-row hidden"
-      style="justify-content: space-between; align-items: center; margin-top: 12px"
+      style="
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+      "
     >
-      <span id="result-title" style="font-weight: 600; font-size: 12px; color: #4f46e5;">Kết quả phân tích:</span>
-      <div class="flex-row" style="margin: 0; gap: 6px;">
+      <span
+        id="result-title"
+        style="font-weight: 600; font-size: 12px; color: #4f46e5"
+        >Kết quả phân tích:</span
+      >
+      <div class="flex-row" style="margin: 0; gap: 6px">
         <button
           id="copyBtn"
           class="btn-secondary w-auto"
